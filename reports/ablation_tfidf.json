@@ -1,0 +1,262 @@
+{
+ "split": "VAL (not the human test set)",
+ "seeds": [
+  13,
+  42,
+  2026,
+  7,
+  99
+ ],
+ "scores": {
+  "intent macro-F1": {
+   "base": [
+    0.7400637126443579,
+    0.7400637126443579,
+    0.7400637126443579,
+    0.7400637126443579,
+    0.7400637126443579
+   ],
+   "spelling": [
+    0.7343112689222528,
+    0.7291563415126633,
+    0.728305262916247,
+    0.7291563415126633,
+    0.7290706717886167
+   ],
+   "vowels": [
+    0.7525418314972847,
+    0.7340136270628261,
+    0.7441113844942859,
+    0.7489578322911655,
+    0.7504977230783683
+   ],
+   "typos": [
+    0.7591295621175056,
+    0.7586666514227351,
+    0.7372187483298593,
+    0.757501234145971,
+    0.7591893444128197
+   ],
+   "codeswitch": [
+    0.7485515093549178,
+    0.7476367008929394,
+    0.7469969695776147,
+    0.7554241269802235,
+    0.7377608066287311
+   ],
+   "emoji": [
+    0.7351662066830221,
+    0.7282515632515633,
+    0.73516987529438,
+    0.7409729833531273,
+    0.7347748512151455
+   ],
+   "all": [
+    0.7362226706454211,
+    0.7385300504031485,
+    0.7489759588855203,
+    0.7421937223151653,
+    0.7586144237502321
+   ],
+   "no normalizer": [
+    0.7400637126443579,
+    0.7400637126443579,
+    0.7400637126443579,
+    0.7400637126443579,
+    0.7400637126443579
+   ]
+  },
+  "mood macro-F1": {
+   "base": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "spelling": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "vowels": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "typos": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "codeswitch": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emoji": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "all": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "no normalizer": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  }
+ },
+ "summary": {
+  "intent macro-F1": [
+   {
+    "setting": "base",
+    "mean": 0.7400637126443579,
+    "std": 0.0,
+    "gain_mean": 0.0,
+    "gain_std": 0.0,
+    "verdict": "reference"
+   },
+   {
+    "setting": "spelling",
+    "mean": 0.7299999773304886,
+    "std": 0.0024365110153375443,
+    "gain_mean": -0.01006373531386926,
+    "gain_std": 0.0024365110153375443,
+    "verdict": "hurt"
+   },
+   {
+    "setting": "vowels",
+    "mean": 0.7460244796847861,
+    "std": 0.00739950762777186,
+    "gain_mean": 0.005960767040428227,
+    "gain_std": 0.00739950762777186,
+    "verdict": "no clear effect"
+   },
+   {
+    "setting": "typos",
+    "mean": 0.7543411080857781,
+    "std": 0.009595658041324258,
+    "gain_mean": 0.014277395441420282,
+    "gain_std": 0.009595658041324256,
+    "verdict": "no clear effect"
+   },
+   {
+    "setting": "codeswitch",
+    "mean": 0.7472740226868854,
+    "std": 0.006300114004026375,
+    "gain_mean": 0.007210310042527435,
+    "gain_std": 0.006300114004026375,
+    "verdict": "no clear effect"
+   },
+   {
+    "setting": "emoji",
+    "mean": 0.7348670959594475,
+    "std": 0.0045065725756070815,
+    "gain_mean": -0.005196616684910227,
+    "gain_std": 0.004506572575607081,
+    "verdict": "no clear effect"
+   },
+   {
+    "setting": "all",
+    "mean": 0.7449073651998974,
+    "std": 0.009053933260028962,
+    "gain_mean": 0.004843652555539579,
+    "gain_std": 0.009053933260028962,
+    "verdict": "no clear effect"
+   },
+   {
+    "setting": "no normalizer",
+    "mean": 0.7400637126443579,
+    "std": 0.0,
+    "gain_mean": 0.0,
+    "gain_std": 0.0,
+    "verdict": "no clear effect"
+   }
+  ],
+  "mood macro-F1": [
+   {
+    "setting": "base",
+    "mean": 1.0,
+    "std": 0.0,
+    "gain_mean": 0.0,
+    "gain_std": 0.0,
+    "verdict": "reference"
+   },
+   {
+    "setting": "spelling",
+    "mean": 1.0,
+    "std": 0.0,
+    "gain_mean": 0.0,
+    "gain_std": 0.0,
+    "verdict": "no clear effect"
+   },
+   {
+    "setting": "vowels",
+    "mean": 1.0,
+    "std": 0.0,
+    "gain_mean": 0.0,
+    "gain_std": 0.0,
+    "verdict": "no clear effect"
+   },
+   {
+    "setting": "typos",
+    "mean": 1.0,
+    "std": 0.0,
+    "gain_mean": 0.0,
+    "gain_std": 0.0,
+    "verdict": "no clear effect"
+   },
+   {
+    "setting": "codeswitch",
+    "mean": 1.0,
+    "std": 0.0,
+    "gain_mean": 0.0,
+    "gain_std": 0.0,
+    "verdict": "no clear effect"
+   },
+   {
+    "setting": "emoji",
+    "mean": 1.0,
+    "std": 0.0,
+    "gain_mean": 0.0,
+    "gain_std": 0.0,
+    "verdict": "no clear effect"
+   },
+   {
+    "setting": "all",
+    "mean": 1.0,
+    "std": 0.0,
+    "gain_mean": 0.0,
+    "gain_std": 0.0,
+    "verdict": "no clear effect"
+   },
+   {
+    "setting": "no normalizer",
+    "mean": 1.0,
+    "std": 0.0,
+    "gain_mean": 0.0,
+    "gain_std": 0.0,
+    "verdict": "no clear effect"
+   }
+  ]
+ }
+}

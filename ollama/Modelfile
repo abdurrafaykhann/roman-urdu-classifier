@@ -1,0 +1,6 @@
+# Offline JSON classifier. Build:  ollama create sweetcrumbs-classifier -f ollama/Modelfile
+FROM ./gguf/ruc-qwen2.5-1.5b-q4_k_m.gguf
+PARAMETER temperature 0
+PARAMETER num_predict 24
+PARAMETER stop "<|im_end|>"
+SYSTEM """You classify WhatsApp messages sent to Sweet Crumbs Bakery in Karachi (English, Roman Urdu, Urdu script or mixed). Reply with only JSON: {"intent": ..., "mood": ...}. intent is one of: order, price_or_menu, delivery_or_area, order_status, complaint, custom_cake, payment, greeting_or_thanks, other. mood is one of: happy, neutral, unhappy, angry."""

@@ -1,0 +1,108 @@
+{
+ "train": {
+  "n": 1372,
+  "intent": {
+   "complaint": 193,
+   "custom_cake": 138,
+   "delivery_or_area": 160,
+   "greeting_or_thanks": 113,
+   "order": 191,
+   "order_status": 148,
+   "other": 98,
+   "payment": 133,
+   "price_or_menu": 198
+  },
+  "mood": {
+   "neutral": 532,
+   "angry": 312,
+   "unhappy": 327,
+   "happy": 201
+  },
+  "lang": {
+   "english": 448,
+   "mixed": 317,
+   "roman_urdu": 242,
+   "urdu_script": 365
+  },
+  "intent_x_mood": {
+   "complaint|neutral": 46,
+   "complaint|angry": 94,
+   "complaint|unhappy": 53,
+   "custom_cake|unhappy": 38,
+   "custom_cake|neutral": 68,
+   "custom_cake|happy": 32,
+   "delivery_or_area|unhappy": 43,
+   "delivery_or_area|neutral": 67,
+   "delivery_or_area|angry": 50,
+   "greeting_or_thanks|happy": 69,
+   "greeting_or_thanks|neutral": 44,
+   "order|happy": 44,
+   "order|neutral": 84,
+   "order|unhappy": 63,
+   "order_status|angry": 75,
+   "order_status|unhappy": 43,
+   "order_status|neutral": 30,
+   "other|angry": 44,
+   "other|neutral": 54,
+   "payment|neutral": 45,
+   "payment|unhappy": 39,
+   "payment|angry": 49,
+   "price_or_menu|neutral": 94,
+   "price_or_menu|happy": 56,
+   "price_or_menu|unhappy": 48
+  }
+ },
+ "val": {
+  "n": 186,
+  "intent": {
+   "complaint": 30,
+   "custom_cake": 22,
+   "delivery_or_area": 20,
+   "greeting_or_thanks": 14,
+   "order": 27,
+   "order_status": 21,
+   "other": 19,
+   "payment": 15,
+   "price_or_menu": 18
+  },
+  "mood": {
+   "neutral": 72,
+   "angry": 50,
+   "unhappy": 44,
+   "happy": 20
+  },
+  "lang": {
+   "roman_urdu": 39,
+   "mixed": 44,
+   "urdu_script": 33,
+   "english": 70
+  },
+  "intent_x_mood": {
+   "complaint|neutral": 7,
+   "complaint|angry": 16,
+   "complaint|unhappy": 7,
+   "custom_cake|neutral": 12,
+   "custom_cake|unhappy": 8,
+   "custom_cake|happy": 2,
+   "delivery_or_area|unhappy": 4,
+   "delivery_or_area|neutral": 9,
+   "delivery_or_area|angry": 7,
+   "greeting_or_thanks|neutral": 8,
+   "greeting_or_thanks|happy": 6,
+   "order|unhappy": 7,
+   "order|happy": 8,
+   "order|neutral": 12,
+   "order_status|angry": 13,
+   "order_status|neutral": 2,
+   "order_status|unhappy": 6,
+   "other|neutral": 9,
+   "other|angry": 10,
+   "payment|neutral": 6,
+   "payment|unhappy": 5,
+   "payment|angry": 4,
+   "price_or_menu|neutral": 7,
+   "price_or_menu|happy": 4,
+   "price_or_menu|unhappy": 7
+  }
+ }
+}

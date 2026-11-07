@@ -16,3 +16,4 @@ wandb/
 *.gguf
 *.onnx
 .ipynb_checkpoints/
+kaggle_upload/

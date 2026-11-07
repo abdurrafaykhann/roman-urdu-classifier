@@ -120,14 +120,17 @@ class GroqClient:
     def complete(self, system: str, prompt: str) -> str:
         import httpx
 
-        payload = {"model": self.model, "temperature": self.temperature, "max_tokens": 6000,
+        payload = {"model": self.model, "temperature": self.temperature, "max_tokens": 3500,
                    **({"reasoning_effort": "low"} if "gpt-oss" in self.model else {}),
                    "messages": [{"role": "system", "content": system}, {"role": "user", "content": prompt}]}
         if self.json_mode:
             payload["response_format"] = {"type": "json_object"}
 
         def post():
-            r = httpx.post(self.URL, json=payload, headers={"Authorization": f"Bearer {self.api_key}"}, timeout=self.timeout)
+            try:
+                r = httpx.post(self.URL, json=payload, headers={"Authorization": f"Bearer {self.api_key}"}, timeout=self.timeout)
+            except httpx.TransportError:  # timeout, reset, DNS: retry like a 503
+                return 503, {}, {}
             try:
                 body = r.json()
             except ValueError:
@@ -157,7 +160,10 @@ class GeminiClient:
                    "generationConfig": {"temperature": self.temperature}}
 
         def post():
-            r = httpx.post(url, json=payload, headers={"x-goog-api-key": self.api_key}, timeout=self.timeout)
+            try:
+                r = httpx.post(url, json=payload, headers={"x-goog-api-key": self.api_key}, timeout=self.timeout)
+            except httpx.TransportError:  # timeout, reset, DNS: retry like a 503
+                return 503, {}, {}
             try:
                 body = r.json()
             except ValueError:

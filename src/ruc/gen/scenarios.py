@@ -129,6 +129,7 @@ def build_scenarios(seed: int = 13, per_cell: int = 1, rare_mood_share: float = 
         if s.scenario_id not in seen:
             seen.add(s.scenario_id)
             uniq.append(s)
+    random.Random(seed + 1).shuffle(uniq)  # so a run that stops early (rate limit, max_calls) still covers every intent
     return uniq
 
 

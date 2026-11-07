@@ -1,113 +1,67 @@
 {
  "train": {
-  "n": 3239,
+  "n": 1929,
   "intent": {
-   "price_or_menu": 896,
-   "delivery_or_area": 366,
-   "order": 1170,
-   "complaint": 193,
-   "custom_cake": 137,
-   "greeting_or_thanks": 102,
-   "order_status": 146,
-   "other": 98,
-   "payment": 131
+   "price_or_menu": 704,
+   "delivery_or_area": 223,
+   "order": 1002
   },
   "mood": {
-   "unhappy": 916,
-   "neutral": 992,
-   "angry": 674,
-   "happy": 657
+   "unhappy": 612,
+   "neutral": 494,
+   "angry": 359,
+   "happy": 464
   },
   "lang": {
-   "roman_urdu": 930,
-   "mixed": 960,
-   "english": 949,
-   "urdu_script": 400
+   "roman_urdu": 663,
+   "mixed": 685,
+   "english": 527,
+   "urdu_script": 54
   },
   "intent_x_mood": {
-   "price_or_menu|unhappy": 262,
-   "delivery_or_area|unhappy": 88,
-   "price_or_menu|neutral": 247,
+   "price_or_menu|unhappy": 210,
+   "delivery_or_area|unhappy": 59,
+   "price_or_menu|neutral": 165,
    "price_or_menu|angry": 150,
-   "order|unhappy": 392,
-   "price_or_menu|happy": 237,
-   "delivery_or_area|angry": 110,
+   "order|unhappy": 343,
+   "price_or_menu|happy": 179,
+   "delivery_or_area|angry": 59,
+   "order|neutral": 269,
+   "order|happy": 240,
+   "delivery_or_area|neutral": 60,
    "order|angry": 150,
-   "order|neutral": 348,
-   "order|happy": 280,
-   "delivery_or_area|neutral": 123,
-   "delivery_or_area|happy": 45,
-   "complaint|neutral": 46,
-   "complaint|angry": 94,
-   "complaint|unhappy": 53,
-   "custom_cake|unhappy": 38,
-   "custom_cake|neutral": 67,
-   "custom_cake|happy": 32,
-   "greeting_or_thanks|neutral": 39,
-   "greeting_or_thanks|happy": 63,
-   "order_status|angry": 77,
-   "order_status|unhappy": 42,
-   "order_status|neutral": 27,
-   "other|angry": 48,
-   "other|neutral": 50,
-   "payment|neutral": 45,
-   "payment|unhappy": 41,
-   "payment|angry": 45
+   "delivery_or_area|happy": 45
   }
  },
  "val": {
-  "n": 445,
+  "n": 224,
   "intent": {
-   "price_or_menu": 113,
-   "order": 168,
-   "delivery_or_area": 50,
-   "complaint": 30,
-   "custom_cake": 22,
-   "greeting_or_thanks": 16,
-   "order_status": 21,
-   "other": 12,
-   "payment": 13
+   "order": 120,
+   "delivery_or_area": 14,
+   "price_or_menu": 90
   },
   "mood": {
-   "happy": 84,
-   "unhappy": 142,
-   "neutral": 142,
-   "angry": 77
+   "angry": 30,
+   "unhappy": 75,
+   "neutral": 59,
+   "happy": 60
   },
   "lang": {
-   "roman_urdu": 117,
-   "mixed": 166,
-   "urdu_script": 59,
-   "english": 103
+   "roman_urdu": 109,
+   "mixed": 84,
+   "urdu_script": 14,
+   "english": 17
   },
   "intent_x_mood": {
-   "price_or_menu|happy": 32,
-   "order|unhappy": 66,
-   "order|neutral": 46,
-   "price_or_menu|angry": 15,
-   "price_or_menu|unhappy": 33,
-   "price_or_menu|neutral": 33,
-   "delivery_or_area|neutral": 26,
-   "delivery_or_area|unhappy": 18,
-   "order|happy": 41,
    "order|angry": 15,
-   "complaint|neutral": 7,
-   "complaint|angry": 16,
-   "complaint|unhappy": 7,
-   "custom_cake|neutral": 12,
-   "custom_cake|unhappy": 8,
-   "custom_cake|happy": 2,
-   "delivery_or_area|angry": 6,
-   "greeting_or_thanks|neutral": 7,
-   "greeting_or_thanks|happy": 9,
-   "order_status|angry": 11,
-   "order_status|unhappy": 7,
-   "order_status|neutral": 3,
-   "other|angry": 6,
-   "other|neutral": 6,
-   "payment|unhappy": 3,
-   "payment|angry": 8,
-   "payment|neutral": 2
+   "order|unhappy": 45,
+   "delivery_or_area|neutral": 14,
+   "price_or_menu|angry": 15,
+   "order|neutral": 30,
+   "price_or_menu|unhappy": 30,
+   "order|happy": 30,
+   "price_or_menu|happy": 30,
+   "price_or_menu|neutral": 15
   }
  }
 }

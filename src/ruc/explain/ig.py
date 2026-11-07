@@ -9,7 +9,6 @@ from __future__ import annotations
 import re
 
 import numpy as np
-import torch
 
 from ..labels import INTENT2ID, INTENTS, MOOD2ID, MOODS
 from ..normalize import normalize
@@ -21,10 +20,10 @@ def words_of(text: str) -> list[str]:
     return _WORD.findall(text)
 
 
-@torch.no_grad()
-def _target_prob(model, emb, mask, task: str, idx: int) -> torch.Tensor:
-    li, lm = model(attention_mask=mask, inputs_embeds=emb)
-    return (li if task == "intent" else lm).float().softmax(-1)[:, idx]
+def _target_prob(model, emb, mask, task: str, idx: int, torch) -> float:
+    with torch.no_grad():
+        li, lm = model(attention_mask=mask, inputs_embeds=emb)
+        return float((li if task == "intent" else lm).float().softmax(-1)[0, idx])
 
 
 def integrated_gradients(clf, text: str, task: str = "intent", target: str | None = None, steps: int = 32) -> dict:
@@ -33,6 +32,8 @@ def integrated_gradients(clf, text: str, task: str = "intent", target: str | Non
     Returns {"words", "scores" (signed, normalised by max abs), "raw_scores", "target", "prob", "delta"}.
     `delta` is |sum(attributions) - (p(x) - p(baseline))|: small means the integral is well approximated.
     """
+    import torch  # imported here so the API and the TF-IDF/ONNX backends work without torch installed
+
     model, tok, cfg = clf.model, clf.tok, clf.cfg
     model.eval()
     prepared = normalize(text) if cfg.use_normalizer else text
@@ -61,9 +62,8 @@ def integrated_gradients(clf, text: str, task: str = "intent", target: str | Non
         g, = torch.autograd.grad(p, x)
         total += g
     attr = ((emb - base) * total / steps).sum(-1)[0].detach().cpu().numpy()
-    with torch.no_grad():
-        p_x = float(_target_prob(model, emb, mask, task, tgt))
-        p_b = float(_target_prob(model, base, mask, task, tgt))
+    p_x = _target_prob(model, emb, mask, task, tgt, torch)
+    p_b = _target_prob(model, base, mask, task, tgt, torch)
     per_word = np.zeros(len(words))
     for pos, w in enumerate(word_ids):
         if w is not None:

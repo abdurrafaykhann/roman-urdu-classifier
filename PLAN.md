@@ -56,7 +56,7 @@ Candidate sources. I am working from memory, so **every license is verified agai
 
 Rules: no scraping. Keep the license, URL and download date next to each file. Public data is never put in the test set.
 
-Generated data: produced with Groq (Llama 3.3 70B class model) and Gemini free tier. Output terms are checked in M1 and noted in the dataset card. Generation prompts are grounded in the bakery facts (menu, zones, policies), not in any real customer data. **No real customer chats are used anywhere.**
+Generated data: produced with Groq (gpt-oss-120b) and Gemini free tier. Output terms are checked in M1 and noted in the dataset card. Generation prompts are grounded in the bakery facts (menu, zones, policies), not in any real customer data. **No real customer chats are used anywhere.**
 
 ---
 

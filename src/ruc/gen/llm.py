@@ -111,7 +111,7 @@ class GroqClient:
 
     def __init__(self, model: str | None = None, api_key: str | None = None, temperature: float = 0.9, max_retries: int = 6,
                  json_mode: bool = False, sleep: Callable[[float], None] = time.sleep, timeout: float = 60):
-        self.model = model or os.environ.get("GROQ_MODEL", "llama-3.3-70b-versatile")
+        self.model = model or os.environ.get("GROQ_MODEL", "openai/gpt-oss-120b")
         self.api_key = api_key or os.environ.get("GROQ_API_KEY", "")
         if not self.api_key:
             raise RuntimeError("GROQ_API_KEY is not set")
@@ -120,7 +120,8 @@ class GroqClient:
     def complete(self, system: str, prompt: str) -> str:
         import httpx
 
-        payload = {"model": self.model, "temperature": self.temperature,
+        payload = {"model": self.model, "temperature": self.temperature, "max_tokens": 6000,
+                   **({"reasoning_effort": "low"} if "gpt-oss" in self.model else {}),
                    "messages": [{"role": "system", "content": system}, {"role": "user", "content": prompt}]}
         if self.json_mode:
             payload["response_format"] = {"type": "json_object"}
@@ -142,7 +143,7 @@ class GeminiClient:
 
     def __init__(self, model: str | None = None, api_key: str | None = None, temperature: float = 0.9, max_retries: int = 6,
                  sleep: Callable[[float], None] = time.sleep, timeout: float = 90):
-        self.model = model or os.environ.get("GEMINI_MODEL", "gemini-2.0-flash")
+        self.model = model or os.environ.get("GEMINI_MODEL", "gemini-3.5-flash")
         self.api_key = api_key or os.environ.get("GEMINI_API_KEY", "")
         if not self.api_key:
             raise RuntimeError("GEMINI_API_KEY is not set")

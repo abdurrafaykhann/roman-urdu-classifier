@@ -50,6 +50,7 @@ def test_prompt_contains_labels_and_forbids_pii():
         ('["a", "b"]', ["a", "b"]),
         ('Here you go:\n```json\n["x y", " z "]\n```', ["x y", "z"]),
         ('Sure ["one", 2, "", "three"] done', ["one", "three"]),
+        ('["one", "two", "thr', ["one", "two"]),  # cut off by a token limit: keep the complete items
         ("not json", []),
         ("", []),
         ('{"a": 1}', []),

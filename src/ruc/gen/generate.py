@@ -25,7 +25,23 @@ def parse_message_list(text: str) -> list[str]:
             continue
         if isinstance(arr, list):
             return [x.strip() for x in arr if isinstance(x, str) and x.strip()]
-    return []
+    return _salvage(text)
+
+
+def _salvage(text: str) -> list[str]:
+    """Output cut off mid-array (token limit): keep the complete string items before the cut."""
+    a = text.find("[")
+    if a == -1:
+        return []
+    out = []
+    for m in re.finditer(r'"((?:[^"\\]|\\.)*)"', text[a + 1 :]):
+        try:
+            v = json.loads(f'"{m.group(1)}"')
+        except json.JSONDecodeError:
+            continue
+        if v.strip():
+            out.append(v.strip())
+    return out
 
 
 def accept_message(text: str, requested_lang: str) -> tuple[bool, str]:

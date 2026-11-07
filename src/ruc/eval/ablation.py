@@ -1,5 +1,5 @@
 """Augmentation / normalizer ablation helpers. One rule decides "helped": the mean gain over the base setting must be
-positive and larger than twice the seed-to-seed standard deviation of the gain. Anything else is reported as "no clear effect"."""
+positive, larger than twice the seed-to-seed standard deviation of the gain, and at least 0.02 macro-F1. Anything else is reported as "no clear effect"."""
 from __future__ import annotations
 
 import numpy as np
@@ -30,14 +30,17 @@ def augment_rows(rows: list[dict], ops: list[str], seed: int, copies: int = 1) -
     return out
 
 
+MIN_EFFECT = 0.02  # a gain smaller than this is inside the noise of a ~300-message test set, whatever the seed spread says
+
+
 def verdict(gains: list[float]) -> str:
     g = np.array(gains, dtype=float)
     if len(g) < 2:
         return "not enough seeds"
     mean, std = float(g.mean()), float(g.std(ddof=1))
-    if mean > 0 and mean > 2 * std:
+    if mean > 0 and mean > 2 * std and mean >= MIN_EFFECT:
         return "helped"
-    if mean < 0 and -mean > 2 * std:
+    if mean < 0 and -mean > 2 * std and -mean >= MIN_EFFECT:
         return "hurt"
     return "no clear effect"
 

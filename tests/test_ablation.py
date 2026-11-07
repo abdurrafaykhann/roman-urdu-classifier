@@ -20,6 +20,8 @@ def test_augment_rows_keeps_originals_labels_and_is_deterministic():
 
 def test_verdict_rule():
     assert verdict([0.05, 0.06, 0.05, 0.07]) == "helped"
+    assert verdict([0.009, 0.009, 0.009]) == "no clear effect"  # deterministic but tiny: inside test noise
+    assert verdict([-0.03, -0.03, -0.031]) == "hurt"
     assert verdict([-0.05, -0.06, -0.05, -0.07]) == "hurt"
     assert verdict([0.05, -0.05, 0.04, -0.06]) == "no clear effect"
     assert verdict([0.1]) == "not enough seeds"

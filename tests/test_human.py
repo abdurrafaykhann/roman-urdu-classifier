@@ -110,3 +110,19 @@ def test_split_test_dev_disjoint_and_shortfalls():
     short = floor_shortfalls(splits["test"])
     assert set(short["intent"]) == set(INTENTS)  # tiny fixture: everything is below the floor
     assert floor_shortfalls([]) == {"intent": {i: 0 for i in INTENTS}, "mood": {m: 0 for m in MOODS}}
+
+
+def test_source_is_stored_propagated_and_reported_separately(tmp_path):
+    p = tmp_path / "s.jsonl"
+    a = add_submission(p, "cake kitne ka hai", "sara", "c1")
+    b = add_submission(p, "mera order kahan hai", "ai_assistant", "ai-001", source="ai_written")
+    assert a["source"] == "human" and b["source"] == "ai_written"
+    labels = {x["id"]: {"id": x["id"], "intent": "order", "mood": "neutral", "lang": "english"} for x in (a, b)}
+    gold = build_gold(read_jsonl(p), labels)
+    assert {g["source"] for g in gold} == {"human", "ai_written"}
+    from ruc.eval.metrics import evaluate
+
+    preds = [{"intent": "order", "mood": "neutral"}] * 2
+    res = evaluate(gold, preds, n_boot=5)
+    assert set(res["by_source"]) == {"human", "ai_written"} and res["by_source"]["human"]["n"] == 1
+    assert "by_source" not in evaluate(gold[:1], preds[:1], n_boot=5)  # one source only: no split table

@@ -23,7 +23,7 @@ def build_gold(submissions: list[dict], labels: dict[str, dict]) -> list[dict]:
             continue
         rows.append({
             "id": s["id"], "text": text, "intent": lab["intent"], "mood": lab["mood"], "lang": lab["lang"],
-            "ambiguous": bool(lab.get("ambiguous")), "source": "human", "scenario_id": s.get("card_id") or s["id"],
+            "ambiguous": bool(lab.get("ambiguous")), "source": s.get("source", "human"), "scenario_id": s.get("card_id") or s["id"],
             "contributor": s.get("contributor", ""),
         })
     return rows

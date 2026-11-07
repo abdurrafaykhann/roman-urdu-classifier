@@ -17,7 +17,9 @@ python scripts/build_splits.py            # dedupe, group split, leakage check, 
 ```
 Free-tier limits change. Calls are cached in `data/cache/` and resumable: if you hit a daily limit the script stops cleanly and the next run continues. Spot-check about 200 generated rows yourself and note how many labels are wrong; that is the label-noise estimate for the README.
 
-## 2. The human test and dev sets (the most important step)
+## 2. The test and dev sets (the most important step)
+
+An AI assistant wrote about 280 messages (`python scripts/add_ai_written.py`, already run; marked `source=ai_written`). You label them blind, and add about 50 messages of your own with the collection app so the human-written slice exists. Results are reported for both.
 ```bash
 python scripts/make_cards.py                       # data/human/cards.csv, or let volunteers use the app:
 pip install -e .[app]

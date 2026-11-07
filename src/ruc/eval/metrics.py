@@ -94,6 +94,16 @@ def evaluate(rows: list[dict], preds: list[dict], n_boot: int = 500, seed: int =
             yt, yp = [rows[i][task] for i in idx], [preds[i][task] for i in idx]
             sub[task] = {"accuracy": accuracy(yt, yp), "macro_f1": macro_f1(yt, yp, labels)}
         res["by_lang"][lang] = sub
+    sources = sorted({r.get("source", "") for r in rows} - {""})
+    if len(sources) > 1:  # e.g. human-written vs AI-written test messages: report them separately
+        res["by_source"] = {}
+        for src in sources:
+            idx = [i for i, r in enumerate(rows) if r.get("source") == src]
+            sub = {"n": len(idx)}
+            for task, labels in TASKS.items():
+                yt, yp = [rows[i][task] for i in idx], [preds[i][task] for i in idx]
+                sub[task] = {"accuracy": accuracy(yt, yp), "macro_f1": macro_f1(yt, yp, labels)}
+            res["by_source"][src] = sub
     res["class_counts"] = {t: dict(Counter(r[t] for r in rows)) for t in TASKS}
     return res
 

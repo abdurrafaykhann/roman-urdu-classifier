@@ -35,12 +35,12 @@ def msg_id(text: str, contributor: str = "", card_id: str = "") -> str:
     return hashlib.sha1(f"{contributor}|{card_id}|{text.strip()}".encode()).hexdigest()[:12]
 
 
-def add_submission(path: str | Path, text: str, contributor: str, card_id: str = "") -> dict | None:
+def add_submission(path: str | Path, text: str, contributor: str, card_id: str = "", source: str = "human") -> dict | None:
     """Store one volunteer message. Returns None (and stores nothing) when it is empty or contains PII."""
     text = " ".join(text.split())
     if not text or find_pii(text):
         return None
-    rec = {"id": msg_id(text, contributor, card_id), "text": text, "contributor": contributor, "card_id": card_id}
+    rec = {"id": msg_id(text, contributor, card_id), "text": text, "contributor": contributor, "card_id": card_id, "source": source}
     if any(r["id"] == rec["id"] for r in read_jsonl(path)):
         return rec
     append_jsonl(path, rec)

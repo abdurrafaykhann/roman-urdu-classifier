@@ -26,7 +26,9 @@ flowchart LR
   SHIP --> AG[WhatsApp agent:<br/>mood/intent chips + angry flag]
 ```
 
-## Results (human-written test set)
+## Results (test set: mostly AI-written, human-labeled, plus a human-written part)
+
+The test set has two sources: messages written by an AI assistant (`source=ai_written`, about 280) and messages written by people (`source=human`). All were labeled blind by the maintainer. Every result is reported for the whole set and for the human-written part alone, because AI-written text is easier for models trained on LLM-generated data. Read the human-only numbers as the honest ones.
 
 | Model | Seeds | Intent acc | Intent macro-F1 | Mood acc | Mood macro-F1 | Valid JSON | CPU ms/msg | Size MB | $ / 1k msgs |
 |---|---|---|---|---|---|---|---|---|---|

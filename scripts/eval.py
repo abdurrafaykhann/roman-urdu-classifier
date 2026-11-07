@@ -39,6 +39,7 @@ def main() -> None:
     ap.add_argument("--limit", type=int, default=None)
     ap.add_argument("--eval-file", default=None)
     ap.add_argument("--tag", default="")
+    ap.add_argument("--min-interval", type=float, default=2.2, help="seconds between hosted-API calls; Groq free tier is 8000 tokens/min per model")
     args = ap.parse_args()
 
     test_path = ROOT / "data" / "human" / "test.jsonl"
@@ -64,7 +65,7 @@ def main() -> None:
         from ruc.models.prompting import PromptClassifier, select_few_shot
 
         load_env()
-        client = CachedClient(GroqClient(temperature=0.0), Cache(ROOT / "data" / "cache" / "groq_eval.jsonl"), min_interval=2.2,
+        client = CachedClient(GroqClient(temperature=0.0, max_tokens=300), Cache(ROOT / "data" / "cache" / "groq_eval.jsonl"), min_interval=args.min_interval,
                               temperature_tag="t0")
         model = PromptClassifier(client, "zero" if args.model == "groq_zero" else "few", select_few_shot(train) if args.model == "groq_few" else None)
         preds = model.predict([r["text"] for r in rows])

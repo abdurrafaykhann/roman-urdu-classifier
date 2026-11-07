@@ -110,17 +110,18 @@ class GroqClient:
     URL = "https://api.groq.com/openai/v1/chat/completions"
 
     def __init__(self, model: str | None = None, api_key: str | None = None, temperature: float = 0.9, max_retries: int = 6,
-                 json_mode: bool = False, sleep: Callable[[float], None] = time.sleep, timeout: float = 60):
+                 json_mode: bool = False, sleep: Callable[[float], None] = time.sleep, timeout: float = 60, max_tokens: int = 3500):
         self.model = model or os.environ.get("GROQ_MODEL", "openai/gpt-oss-120b")
         self.api_key = api_key or os.environ.get("GROQ_API_KEY", "")
         if not self.api_key:
             raise RuntimeError("GROQ_API_KEY is not set")
         self.temperature, self.max_retries, self.json_mode, self._sleep, self.timeout = temperature, max_retries, json_mode, sleep, timeout
+        self.max_tokens = max_tokens
 
     def complete(self, system: str, prompt: str) -> str:
         import httpx
 
-        payload = {"model": self.model, "temperature": self.temperature, "max_tokens": 3500,
+        payload = {"model": self.model, "temperature": self.temperature, "max_tokens": self.max_tokens,
                    **({"reasoning_effort": "low"} if "gpt-oss" in self.model else {}),
                    "messages": [{"role": "system", "content": system}, {"role": "user", "content": prompt}]}
         if self.json_mode:

@@ -62,7 +62,7 @@ def main() -> None:
                                use_wandb=not args.no_wandb, name=name)
         clf, hist = train_encoder(cfg, rows, val, tracker, run_name=name)
         res = evaluate(eval_rows, clf.predict([r["text"] for r in eval_rows]))
-        lat = measure_latency(lambda t: clf.predict([t]), [r["text"] for r in eval_rows])
+        lat = measure_latency(lambda t, c=clf: c.predict([t]), [r["text"] for r in eval_rows])
         res.update(model=name, split=split, seed=seed, history=hist, latency=lat, size_mb=clf.size_mb(),
                    usd_per_1k=self_hosted_per_1k(lat["median_ms"]), device=clf.device)
         (out_root / "runs" / name).mkdir(parents=True, exist_ok=True)

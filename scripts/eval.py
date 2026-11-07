@@ -78,7 +78,7 @@ def main() -> None:
     out.mkdir(parents=True, exist_ok=True)
     (out / "metrics.json").write_text(json.dumps(res, indent=1, ensure_ascii=False), encoding="utf-8")
     (out / "predictions.jsonl").write_text(
-        "\n".join(json.dumps({**{k: r[k] for k in ("text", "intent", "mood", "lang")}, **{"pred_" + k: p[k] for k in ("intent", "mood")}},
+        "\n".join(json.dumps({**{k: r.get(k, "") for k in ("text", "intent", "mood", "lang", "source")}, **{"pred_" + k: p[k] for k in ("intent", "mood")}},
                              ensure_ascii=False) for r, p in zip(rows, preds, strict=True)), encoding="utf-8")
     row = summary_row(name, res, lat if lat.get("median_ms") else None, size, cost)
     print(f"split: {split}  n={len(rows)}")

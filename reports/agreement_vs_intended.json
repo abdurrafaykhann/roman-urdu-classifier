@@ -1,0 +1,11 @@
+{
+ "n": 282,
+ "intent": {
+  "kappa": 0.94,
+  "raw_agreement": 0.947
+ },
+ "mood": {
+  "kappa": 0.9,
+  "raw_agreement": 0.943
+ }
+}

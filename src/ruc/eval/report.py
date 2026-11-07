@@ -66,3 +66,19 @@ def split_warning(fams: dict[str, list[dict]]) -> str:
         return "All numbers are on the human-written test set."
     return ("**WARNING: these numbers are NOT on the human test set** (" + ", ".join(sorted(splits)) +
             "). Validation data is template/LLM-generated and much easier than real messages. Do not quote them as results.")
+
+
+def source_table(fams: dict[str, list[dict]]) -> str:
+    """Macro-F1 for the human-written part vs the AI-written part of the test set (empty string when there is one source only)."""
+    srcs = sorted({s for runs in fams.values() for r in runs for s in r.get("by_source", {})})
+    if not srcs:
+        return ""
+    head = ["Model"] + [f"{s} intent F1 / mood F1 (n)" for s in srcs]
+    lines = ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
+    for name, runs in sorted(fams.items()):
+        cells = []
+        for s in srcs:
+            have = [r["by_source"][s] for r in runs if s in r.get("by_source", {})]
+            cells.append(f"{_ms([h['intent']['macro_f1'] for h in have])} / {_ms([h['mood']['macro_f1'] for h in have])} ({have[0]['n']})" if have else "n/a")
+        lines.append(f"| {name} | " + " | ".join(cells) + " |")
+    return "\n".join(lines)

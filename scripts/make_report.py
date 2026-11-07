@@ -9,7 +9,7 @@ import json
 from pathlib import Path
 
 from ruc.eval.errors import analyze, to_markdown
-from ruc.eval.report import language_table, load_runs, split_warning, summary_table
+from ruc.eval.report import language_table, load_runs, source_table, split_warning, summary_table
 from ruc.eval.ship import choose_ship
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -31,7 +31,8 @@ def main() -> None:
     decision = choose_ship(cands, args.latency_budget_ms)
     md = ["# Results", "", split_warning(fams), "", "## Summary (mean ± std over seeds)", "", summary_table(fams), "",
           "## Intent macro-F1 by language (n = messages)", "", language_table(fams, "intent"), "",
-          "## Mood macro-F1 by language", "", language_table(fams, "mood"), "", "## Ship decision", "",
+          "## Mood macro-F1 by language", "", language_table(fams, "mood"), "",
+          "## Human-written vs AI-written test messages", "", source_table(fams) or "(only one source in these runs)", "", "## Ship decision", "",
           f"Rule (fixed in PLAN.md): best mean macro-F1 among models under {args.latency_budget_ms:.0f} ms CPU/message; ties go to the smaller model.", "",
           f"**Winner: {decision['winner']}** ({decision['reason']}).", ""]
     md += [f"- excluded {k}: {v}" for k, v in decision["excluded"].items()]

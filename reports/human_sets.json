@@ -1,0 +1,135 @@
+{
+ "submissions": 344,
+ "labeled": 344,
+ "gold": 344,
+ "dedupe": {
+  "input": 344,
+  "exact_removed": 1,
+  "near_removed": 0,
+  "kept": 343,
+  "threshold": 0.85
+ },
+ "balance": {
+  "test": {
+   "n": 275,
+   "intent": {
+    "order": 35,
+    "delivery_or_area": 32,
+    "price_or_menu": 31,
+    "other": 35,
+    "order_status": 29,
+    "complaint": 37,
+    "custom_cake": 24,
+    "payment": 27,
+    "greeting_or_thanks": 25
+   },
+   "mood": {
+    "neutral": 155,
+    "happy": 34,
+    "unhappy": 55,
+    "angry": 31
+   },
+   "lang": {
+    "mixed": 50,
+    "english": 81,
+    "roman_urdu": 91,
+    "urdu_script": 53
+   },
+   "intent_x_mood": {
+    "order|neutral": 25,
+    "delivery_or_area|neutral": 19,
+    "order|happy": 5,
+    "order|unhappy": 2,
+    "order|angry": 3,
+    "price_or_menu|neutral": 21,
+    "other|neutral": 29,
+    "price_or_menu|happy": 3,
+    "price_or_menu|unhappy": 5,
+    "price_or_menu|angry": 2,
+    "delivery_or_area|unhappy": 6,
+    "delivery_or_area|angry": 3,
+    "delivery_or_area|happy": 4,
+    "order_status|neutral": 14,
+    "order_status|unhappy": 8,
+    "order_status|angry": 5,
+    "order_status|happy": 2,
+    "complaint|unhappy": 22,
+    "complaint|neutral": 1,
+    "complaint|angry": 14,
+    "custom_cake|neutral": 19,
+    "custom_cake|happy": 3,
+    "payment|neutral": 17,
+    "payment|unhappy": 6,
+    "payment|angry": 2,
+    "payment|happy": 2,
+    "greeting_or_thanks|neutral": 10,
+    "greeting_or_thanks|happy": 13,
+    "greeting_or_thanks|unhappy": 2,
+    "other|angry": 2,
+    "other|happy": 2,
+    "other|unhappy": 2,
+    "custom_cake|unhappy": 2
+   }
+  },
+  "dev": {
+   "n": 68,
+   "intent": {
+    "order": 9,
+    "price_or_menu": 7,
+    "other": 10,
+    "delivery_or_area": 7,
+    "order_status": 7,
+    "complaint": 10,
+    "custom_cake": 7,
+    "payment": 5,
+    "greeting_or_thanks": 6
+   },
+   "mood": {
+    "neutral": 39,
+    "unhappy": 13,
+    "angry": 9,
+    "happy": 7
+   },
+   "lang": {
+    "english": 17,
+    "mixed": 11,
+    "roman_urdu": 28,
+    "urdu_script": 12
+   },
+   "intent_x_mood": {
+    "order|neutral": 6,
+    "order|unhappy": 1,
+    "order|angry": 1,
+    "price_or_menu|neutral": 5,
+    "other|neutral": 7,
+    "price_or_menu|angry": 1,
+    "delivery_or_area|neutral": 5,
+    "delivery_or_area|angry": 1,
+    "delivery_or_area|unhappy": 1,
+    "order_status|neutral": 4,
+    "order_status|unhappy": 2,
+    "order_status|angry": 1,
+    "complaint|unhappy": 6,
+    "complaint|angry": 4,
+    "custom_cake|neutral": 5,
+    "payment|neutral": 4,
+    "payment|unhappy": 1,
+    "greeting_or_thanks|neutral": 3,
+    "greeting_or_thanks|happy": 3,
+    "other|angry": 1,
+    "other|happy": 1,
+    "custom_cake|unhappy": 1,
+    "other|unhappy": 1,
+    "custom_cake|happy": 1,
+    "price_or_menu|happy": 1,
+    "order|happy": 1
+   }
+  }
+ },
+ "floor_shortfalls_test": {
+  "intent": {
+   "custom_cake": 24
+  },
+  "mood": {}
+ }
+}

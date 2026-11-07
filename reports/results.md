@@ -1,36 +1,43 @@
 # Results
 
-**WARNING: these numbers are NOT on the human test set** (VAL (not the human test set)). Validation data is template/LLM-generated and much easier than real messages. Do not quote them as results.
+**WARNING: these numbers are NOT on the human test set** (TEST (human), VAL (not the human test set)). Validation data is template/LLM-generated and much easier than real messages. Do not quote them as results.
 
 ## Summary (mean ± std over seeds)
 
 | Model | Seeds | Intent acc | Intent macro-F1 | Mood acc | Mood macro-F1 | Valid JSON | CPU ms/msg | Size MB | $ / 1k |
 |---|---|---|---|---|---|---|---|---|---|
-| tfidf | 1 | 0.747 | 0.740 | 1.000 | 1.000 | 1.000 | 3.7 | 1.1 | 0.0000 |
+| tfidf | 1 | 0.560 | 0.580 | 0.684 | 0.617 | 1.000 | 1.5 | 5.2 | 0.0000 |
 | tfidf-nonorm | 1 | 0.747 | 0.740 | 1.000 | 1.000 | 1.000 | 3.5 | 1.1 | 0.0000 |
 
 ## Intent macro-F1 by language (n = messages)
 
 | Model | english (n) | roman_urdu (n) | urdu_script (n) | mixed (n) |
 |---|---|---|---|---|
-| tfidf | 0.716 (70) | 0.574 (39) | 0.681 (33) | 0.772 (44) |
+| tfidf | 0.611 (81) | 0.526 (91) | 0.601 (53) | 0.475 (50) |
 | tfidf-nonorm | 0.716 (70) | 0.574 (39) | 0.681 (33) | 0.772 (44) |
 
 ## Mood macro-F1 by language
 
 | Model | english (n) | roman_urdu (n) | urdu_script (n) | mixed (n) |
 |---|---|---|---|---|
-| tfidf | 1.000 (70) | 1.000 (39) | 1.000 (33) | 1.000 (44) |
+| tfidf | 0.670 (81) | 0.583 (91) | 0.609 (53) | 0.470 (50) |
 | tfidf-nonorm | 1.000 (70) | 1.000 (39) | 1.000 (33) | 1.000 (44) |
+
+## Human-written vs AI-written test messages
+
+| Model | ai_written intent F1 / mood F1 (n) | human intent F1 / mood F1 (n) |
+|---|---|---|
+| tfidf | 0.632 / 0.606 (223) | 0.369 / 0.619 (52) |
+| tfidf-nonorm | n/a | n/a |
 
 ## Ship decision
 
 Rule (fixed in PLAN.md): best mean macro-F1 among models under 100 ms CPU/message; ties go to the smaller model.
 
-**Winner: tfidf** (2 candidates within 0.01 of the best score (0.870); chose the smallest).
+**Winner: tfidf-nonorm** (highest score among eligible (0.870)).
 
 
-### Error analysis: tfidf
+### Error analysis: tfidf-nonorm
 
 47 of 186 messages have a wrong intent or mood (25.3%).
 

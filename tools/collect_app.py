@@ -25,6 +25,7 @@ def main() -> None:
 
     ap = argparse.ArgumentParser()
     ap.add_argument("--share", action="store_true")
+    ap.add_argument("--lan", action="store_true", help="listen on the local network so phones on the same Wi-Fi can open it")
     ap.add_argument("--port", type=int, default=7861)
     args = ap.parse_args()
     cards = make_cards()
@@ -59,7 +60,12 @@ def main() -> None:
         send = gr.Button("Submit and next", variant="primary")
         start.click(pick, who, [card, instr, msg])
         send.click(submit, [who, card, msg], [status, card, instr, msg])
-    demo.launch(share=args.share, server_port=args.port)
+    if args.lan:
+        import socket
+
+        ip = socket.gethostbyname(socket.gethostname())
+        print("Send people on the SAME Wi-Fi this link:  http://" + ip + ":" + str(args.port))
+    demo.launch(share=args.share, server_port=args.port, server_name="0.0.0.0" if args.lan else "127.0.0.1")
 
 
 if __name__ == "__main__":

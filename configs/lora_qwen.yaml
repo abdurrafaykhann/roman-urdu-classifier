@@ -1,0 +1,18 @@
+# Qwen2.5-1.5B-Instruct (Apache-2.0), 4-bit QLoRA. Fits a free Kaggle T4.
+base_model: Qwen/Qwen2.5-1.5B-Instruct
+load_in_4bit: true
+r: 16
+alpha: 32
+dropout: 0.05
+target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+max_len: 160
+batch_size: 8
+grad_accum: 2
+lr: 2.0e-4
+epochs: 2
+warmup_frac: 0.05
+weight_decay: 0.0
+use_normalizer: false
+max_new_tokens: 24
+seed: 13
+gradient_checkpointing: true

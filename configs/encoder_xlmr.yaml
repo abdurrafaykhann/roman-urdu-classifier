@@ -1,0 +1,17 @@
+# XLM-RoBERTa base, two heads. Fits a free Kaggle T4 (16 GB) at batch 32, length 64, fp16.
+backbone: xlm-roberta-base
+max_len: 64
+batch_size: 32
+lr: 2.0e-5
+head_lr: 1.0e-3
+epochs: 5
+patience: 2
+warmup_frac: 0.1
+weight_decay: 0.01
+dropout: 0.1
+use_normalizer: true
+aug_ops: []
+aug_p: 0.5
+class_weighting: true
+fp16: true
+seed: 13

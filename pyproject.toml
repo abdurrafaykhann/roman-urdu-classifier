@@ -15,6 +15,7 @@ dependencies = [
 
 [project.optional-dependencies]
 api = ["fastapi==0.115.12", "httpx==0.28.1", "uvicorn==0.34.2"]
+app = ["gradio==6.31.0"]
 dev = ["pytest==8.3.5", "ruff==0.11.12"]
 
 [tool.setuptools.packages.find]

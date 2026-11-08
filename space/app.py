@@ -51,6 +51,9 @@ def classify(text: str, task: str):
     expl = BACKEND.explain(text, "intent" if task == "intent" else "mood")
     html = to_html(expl["words"], expl["scores"]) if expl and expl["words"] else ""
     note = f"**Flag for a human: {'YES' if flag['flag_for_human'] else 'no'}** {flag['reason']}"
+    if expl and expl.get("delta", 0) > 0.1:  # IG attributions should add up to the change in probability; when they do not, say so
+        note += ("\n\n*Caution: the highlighted words are a rough guide for this message (integrated-gradients completeness error "
+                 f"{expl['delta']:.2f}; they do not add up to the prediction, which usually happens when the model is almost certain).*")
     return (pred.get("intent_proba") or {pred["intent"]: 1.0}), (pred.get("mood_proba") or {pred["mood"]: 1.0}), html, note
 
 

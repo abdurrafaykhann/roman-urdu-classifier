@@ -62,7 +62,8 @@ def create_app(backend: Backend | None = None, flag_threshold: float | None = No
         out["model"] = backend.name
         if body.explain:
             e = backend.explain(body.text, "intent")
-            out["explanation"] = {"task": "intent", "target": e["target"], "words": e["words"], "scores": [round(s, 4) for s in e["scores"]]} if e else None
+            out["explanation"] = {"task": "intent", "target": e["target"], "words": e["words"], "scores": [round(s, 4) for s in e["scores"]],
+                                     "completeness_error": round(float(e["delta"]), 4) if "delta" in e else None} if e else None
         return out
 
     @app.post("/classify/batch", dependencies=[Depends(auth)])

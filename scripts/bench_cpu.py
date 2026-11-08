@@ -51,7 +51,9 @@ def main() -> None:
     if a.onnx:
         from ruc.serve.backends import OnnxBackend
 
-        for q in (False, True):
+        for q in (False, True):  # fp32 first, then the int8 copy if the export has one
+            if q and not (Path(a.onnx) / "model.int8.onnx").exists():
+                continue
             b = OnnxBackend(a.onnx, quantized=q)
             rows.append((f"encoder ONNX {'int8' if q else 'fp32'}", measure_latency(lambda t, b=b: b.predict([t]), texts), b.file.stat().st_size / 1e6))
     if a.ollama:

@@ -17,3 +17,5 @@ wandb/
 *.onnx
 .ipynb_checkpoints/
 kaggle_upload/
+onnx/
+merged/

@@ -47,10 +47,10 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--checkpoint", required=True)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--no-quantize", action="store_true")
+    ap.add_argument("--quantize", action="store_true", help="also write an int8 copy (smaller and 3x faster, but about 9 macro-F1 points worse on this model)")
     a = ap.parse_args()
     clf = EncoderClassifier.load(a.checkpoint)
-    print(export(clf, Path(a.out), not a.no_quantize))
+    print(export(clf, Path(a.out), a.quantize))
     shutil.copy(Path(a.checkpoint) / "config.json", Path(a.out) / "train_config.json")
 
 

@@ -48,12 +48,13 @@ class EncoderBackend(Backend):
 
 
 class OnnxBackend(Backend):
-    def __init__(self, directory: str | Path, quantized: bool = True):
+    def __init__(self, directory: str | Path, quantized: bool = False):
         import onnxruntime as ort
         from transformers import AutoTokenizer
 
         d = Path(directory)
-        f = d / ("model.int8.onnx" if quantized and (d / "model.int8.onnx").exists() else "model.onnx")
+        # fp32 is the default: int8 dynamic quantization cost about 9 macro-F1 points on this model (reports/quantization.md)
+        f = d / ("model.int8.onnx" if (quantized or not (d / "model.onnx").exists()) and (d / "model.int8.onnx").exists() else "model.onnx")
         so = ort.SessionOptions()
         so.intra_op_num_threads = 2
         self.sess = ort.InferenceSession(str(f), so, providers=["CPUExecutionProvider"])

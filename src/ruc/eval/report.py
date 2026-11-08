@@ -63,7 +63,8 @@ def language_table(fams: dict[str, list[dict]], task: str = "intent") -> str:
 def split_warning(fams: dict[str, list[dict]]) -> str:
     splits = {r.get("split", "?") for runs in fams.values() for r in runs}
     if splits == {"TEST (human)"}:
-        return "All numbers are on the human-written test set."
+        return ("All numbers are on the 275-message test set: 223 AI-written and 52 human-written messages, all labeled blind by the maintainer. "
+                "Read the human-written column for the honest numbers; AI-written text is easier.")
     return ("**WARNING: these numbers are NOT on the human test set** (" + ", ".join(sorted(splits)) +
             "). Validation data is template/LLM-generated and much easier than real messages. Do not quote them as results.")
 

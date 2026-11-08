@@ -84,6 +84,6 @@ def test_family_and_tables(tmp_path):
     t = summary_table(fams)
     assert "| encoder | 3 |" in t and "±" in t
     assert "(2)" in language_table(fams)
-    assert split_warning(fams) == "All numbers are on the human-written test set."
+    assert split_warning(fams).startswith("All numbers are on the 275-message test set")
     fams["encoder"][0]["split"] = "VAL (not the human test set)"
     assert "WARNING" in split_warning(fams)

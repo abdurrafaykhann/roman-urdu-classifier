@@ -26,35 +26,56 @@ flowchart LR
   SHIP --> AG[WhatsApp agent:<br/>mood/intent chips + angry flag]
 ```
 
-## Results (test set: mostly AI-written, human-labeled, plus a human-written part)
+## Results (275 test messages, labeled blind by the maintainer)
 
-The test set has two sources: messages written by an AI assistant (`source=ai_written`, about 280) and messages written by people (`source=human`). All were labeled blind by the maintainer. Every result is reported for the whole set and for the human-written part alone, because AI-written text is easier for models trained on LLM-generated data. Read the human-only numbers as the honest ones.
+The test set has two sources: 223 messages written by an AI assistant (`source=ai_written`) and 52 written by a person (`source=human`). AI-written text is easier, especially for models trained on LLM-generated data, so **read the human-written column as the honest number**. With 52 messages it has wide error bars; treat differences of a few points as noise.
 
-| Model | Seeds | Intent acc | Intent macro-F1 | Mood acc | Mood macro-F1 | Valid JSON | CPU ms/msg | Size MB | $ / 1k msgs |
+| Model | Seeds | Intent acc | Intent macro-F1 | Mood acc | Mood macro-F1 | Valid JSON | CPU ms/msg | Size | $ / 1k msgs |
 |---|---|---|---|---|---|---|---|---|---|
-| TF-IDF + LR | 3 | pending | pending | pending | pending | n/a | pending | pending | ~0 |
-| XLM-R base, 2 heads | 3 | pending | pending | pending | pending | n/a | pending | pending | pending |
-| Qwen2.5-1.5B QLoRA | 3 | pending | pending | pending | pending | pending | pending | pending | pending |
-| Groq zero-shot | 1 | pending | pending | pending | pending | pending | n/a | n/a | pending |
-| Groq few-shot | 1 | pending | pending | pending | pending | pending | n/a | n/a | pending |
+| TF-IDF + logistic regression | 3 (deterministic) | 0.680 | 0.693 | 0.687 | 0.645 | n/a | 1.5 | 10 MB | ~0 |
+| Zero-shot Groq `qwen3.8-27b` | 1 | 0.902 | 0.903 | 0.927 | 0.877 | 100% | n/a (hosted) | n/a | ~0.32 |
+| Zero-shot Gemini `3.1-flash-lite` | 1 | 0.891 | 0.895 | 0.945 | 0.937 | 98.5% | n/a (hosted) | n/a | ~0.32 |
+| Few-shot (same models) | | pending: free-tier daily quota used up, rerun after reset | | | | | | | |
+| XLM-R base, 2 heads | 3 | pending (Kaggle run) | | | | | | | |
+| Qwen2.5-1.5B QLoRA, JSON output | 3 | pending (Kaggle run) | | | | | | | |
 
-`python scripts/make_report.py` fills this from `runs/*/metrics.json` and refuses to call validation numbers test results.
-**Ship decision:** the rule was fixed before any result existed: best mean macro-F1 among models under 100 ms CPU per message; scores within 0.01 count as a tie and go to the smaller model. The encoder is the expected candidate (fast on CPU, explainable with integrated gradients), but the table decides.
-Cost notes: self-hosted cost = CPU time x an assumed $0.04/hour 2-vCPU VM; Groq cost = tokens x list price. Both constants are in `src/ruc/eval/cost.py`.
+Macro-F1 on the human-written 52 vs the AI-written 223 messages (`reports/results.md`):
+
+| Model | AI-written (intent / mood) | Human-written (intent / mood) |
+|---|---|---|
+| TF-IDF | 0.709 / 0.647 | 0.621 / 0.572 |
+| Zero-shot qwen3.8-27b | 0.912 / 0.892 | 0.836 / 0.808 |
+| Zero-shot Gemini 3.1-flash-lite | 0.929 / 0.965 | 0.748 / 0.825 |
+
+What this shows so far: (1) a zero-shot LLM beats the TF-IDF baseline by about 20 intent and 25-30 mood macro-F1 points; (2) every model scores lower on the human-written messages, as expected, and the gap is largest for Gemini on intent (0.93 vs 0.75); (3) TF-IDF is nearly blind on Urdu script (intent macro-F1 0.29, against 0.76 on English); the LLMs stay between 0.92 and 0.94 there; (4) the hosted LLMs are strong but need internet, cost money at scale and cannot be inspected, which is the case for the fine-tuned small models still to be trained.
+
+**Ship decision (provisional).** The rule was fixed before any result existed: best mean macro-F1 among models under 100 ms CPU per message, scores within 0.01 counted as a tie and given to the smaller model. Hosted APIs have no CPU latency, so they cannot win under this rule. Today only TF-IDF is eligible, so the report names it, marked provisional. The fine-tuned encoder and LoRA model decide the real winner once the Kaggle runs are in.
+
+Cost notes: self-hosted cost = CPU time x an assumed $0.04/hour 2-vCPU VM; hosted cost = tokens x list price. Constants live in `src/ruc/eval/cost.py`. Hosted-model rows use free-tier access, so their real cash cost to me was $0; the figure is the list-price equivalent.
 
 ### Per-language results
-Filled by the report (English / Roman Urdu / Urdu script / mixed, with message counts). Bootstrap 95% CIs are stored in each `metrics.json`; with about 400 test messages, differences of a few points are noise and the report says so.
+`reports/results.md` has intent and mood macro-F1 by language (English 81, Roman Urdu 91, Urdu script 53, mixed 50 messages). Bootstrap 95% CIs are stored in each `metrics.json`.
 
-### What the pipeline produced so far (not a result)
-The TF-IDF baseline on the **validation split of the offline template data** (186 messages, whole templates held out): intent macro-F1 0.74, mood macro-F1 1.00. Mood is perfect only because template mood is set by a few wrapper words, which is exactly why validation numbers must never stand in for the human test set. It does show the validation data is too easy for mood and that the human test set is essential.
+### Test-set quality
+Labels were checked against the writer's intent for the AI-written messages: intent agreement 94.7% (kappa 0.94), mood 94.3% (kappa 0.90). The 5% disagreements are mostly `price_or_menu` vs `other` and neutral vs unhappy. That is a ceiling on how well anything can score on these labels.
 
 ## Augmentation ablation
 Design: same model, same 5 seeds, train on base / base + each augmentation / all, plus normalizer on/off. A change counts as "helped" only if the mean gain is positive and larger than twice the seed-to-seed standard deviation of the gain (`src/ruc/eval/ablation.py`). Encoder version runs on Kaggle with the same code.
 
-TF-IDF pipeline check on the template validation split (`reports/ablation_tfidf.md`, regenerate with `python scripts/ablation_tfidf.py`; **not test results**): intent macro-F1 base 0.740; spelling variants -0.010 (hurt); typos +0.014, vowels +0.006, code switching +0.007, emoji -0.005, all +0.005 (no clear effect); no normalizer 0.000 (no clear effect). The normalizer changes 5.3% of tokens on the 19.5k-message UCI Roman Urdu corpus and shrinks its vocabulary from 32,255 to 31,594 types (`scripts/normalizer_report.py`), a modest effect because most of that vocabulary is a long tail of rare words.
+TF-IDF + logistic regression on the 275-message test set, 5 seeds (`reports/ablation_tfidf.md`; the encoder version runs on Kaggle with the same code). A change counts only if the mean gain is positive, beyond twice the seed spread and at least 0.02 macro-F1 (a smaller gain is inside the noise of a test set this size):
+
+- **Intent:** nothing clearly helped. Base 0.693; code switching +0.009, typos +0.003, emoji +0.001, spelling -0.001, vowels -0.002, all five together -0.002; no normalizer +0.006. All "no clear effect".
+- **Mood:** dropping vowels **hurt** (0.645 -> 0.617, -0.028). Typos were borderline (-0.020, just under the threshold). Spelling variants (+0.006), emoji, code switching and the normalizer on/off made no clear difference.
+- So for a bag-of-characters model, these augmentations are not worth adding by default; the normalizer neither helps nor hurts here. Whether they help the encoder is open until the Kaggle runs finish.
+- The normalizer rewrites 5.3% of tokens on the 19.5k-message UCI Roman Urdu corpus and shrinks its vocabulary from 32,255 to 31,594 types (`scripts/normalizer_report.py`), a modest effect because most of that vocabulary is a long tail of rare words.
 
 ## Error analysis
-`python scripts/make_report.py` groups the shipped model's test failures by cause with transparent rules (label ambiguity, sarcasm, multi-intent, mood-only errors, Urdu script, very short messages, noisy spelling) and prints examples and the top confusions into `reports/results.md`. Causes that data can fix and causes that are label ambiguity are separated in the write-up once real errors exist.
+Generated by `python scripts/make_report.py` into `reports/results.md` with transparent rules. For the TF-IDF baseline, 142 of 275 test messages (52%) have a wrong intent or mood. Causes by first matching rule: mood-only errors 54, uncategorised 39, Urdu script 27, multi-intent 18, sarcasm 2, very short 2. Main findings:
+
+- **Mood is the weak spot of the baseline.** It over-predicts `happy` and `angry` on neutral messages (neutral to happy 26, to unhappy 13, to angry 12) because mood words overlap with ordinary request words in its n-grams.
+- **Urdu script:** TF-IDF intent macro-F1 is 0.29 on Urdu script and 0.76 on English. The training data contains much less Urdu script, and character n-grams from the LLM-generated text transfer poorly to human typing.
+- **Confused intents:** `other` vs `price_or_menu` (10), `delivery_or_area` vs `order` (8), `complaint` vs `custom_cake` (6). Several of these are label-boundary cases (for example "address change" can be an order or a delivery question), so some errors are label ambiguity, not model mistakes. The two annotators' agreement ceiling is about 95%.
+- Error analysis for the fine-tuned models is added after their runs.
 
 ## Explainability
 For the encoder: **integrated gradients on the input embeddings** (own implementation, `src/ruc/explain/ig.py`), aggregated from sub-tokens to words, with a completeness check (attributions must sum to the change in the predicted probability). Chosen over raw attention because attention weights are not reliable explanations; occlusion (drop a word, watch the probability) validates IG and explains the TF-IDF model and the ONNX model. The Space shows the words as green/red highlights.

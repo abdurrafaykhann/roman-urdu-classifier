@@ -36,6 +36,8 @@ def main() -> None:
           f"Rule (fixed in PLAN.md): best mean macro-F1 among models under {args.latency_budget_ms:.0f} ms CPU/message; ties go to the smaller model.", "",
           f"**Winner: {decision['winner']}** ({decision['reason']}).", ""]
     md += [f"- excluded {k}: {v}" for k, v in decision["excluded"].items()]
+    if not any(n.startswith(("encoder", "lora")) for n in fams):
+        md += ["", "**Provisional.** The encoder and LoRA models have not been trained yet, so this winner is only the best of what exists and will change."]
     best = decision["winner"] or max(cands, key=lambda c: c["score"])["name"]
     pred_file = next(iter(sorted((ROOT / "runs").glob(f"{best}-s*/predictions.jsonl"))), None)
     if pred_file:

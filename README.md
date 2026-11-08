@@ -2,7 +2,7 @@
 
 A small fine-tuned language model that reads a WhatsApp message sent to a bakery and predicts its **intent** (9 classes) and the customer's **mood** (4 classes). It handles English, Roman Urdu (Urdu typed in English letters), Urdu script and code-mixed text, and plugs into the Sweet Crumbs Bakery WhatsApp agent to show tags in the admin dashboard and flag angry customers for a human. Four approaches are compared on one human-written test set: TF-IDF + logistic regression, a fine-tuned multilingual encoder, a QLoRA-tuned 1.5B instruction model that emits strict JSON, and zero/few-shot prompting of a hosted LLM.
 
-> **Project status (read this first).** All code, data tooling, evaluation harness, serving, demo and agent integration are written and tested (see the test counts below). What is **not** done yet because it needs you, not code: the human-written test set (about 400 messages from volunteers), LLM-generated training data (needs API keys), GPU training runs (Kaggle) and publishing to Hugging Face. **The model comparison table below is therefore empty on purpose.** `RUNBOOK.md` lists the exact commands, in order. Numbers measured on the template validation data are shown only to prove the pipeline runs and must not be read as results.
+> **Project status.** Data pipeline, labeling tools, four model families, evaluation, ONNX/FastAPI serving, the Gradio demo and the WhatsApp-agent integration are built and tested (283 CPU tests). Trained and evaluated on the test set: TF-IDF, XLM-R (3 seeds), Qwen2.5-1.5B QLoRA (3 seeds), zero-shot Groq and Gemini. **Not done:** few-shot prompting (free-tier daily quotas ran out; one command finishes it, see below), the GGUF/Ollama export and Hugging Face publishing (`RUNBOOK.md` has the commands; the GGUF step needs llama.cpp, which I did not run without your say-so), and a real classifier-service trial against live chats.
 
 ## Pipeline
 
@@ -28,57 +28,67 @@ flowchart LR
 
 ## Results (275 test messages, labeled blind by the maintainer)
 
-The test set has two sources: 223 messages written by an AI assistant (`source=ai_written`) and 52 written by a person (`source=human`). AI-written text is easier, especially for models trained on LLM-generated data, so **read the human-written column as the honest number**. With 52 messages it has wide error bars; treat differences of a few points as noise.
+The test set has two sources: 223 messages written by an AI assistant (`source=ai_written`) and 52 written by a person (`source=human`). AI-written text is easier, so **read the human-written column as the honest number**. It has only 52 messages, so differences of a few points are noise.
 
 | Model | Seeds | Intent acc | Intent macro-F1 | Mood acc | Mood macro-F1 | Valid JSON | CPU ms/msg | Size | $ / 1k msgs |
 |---|---|---|---|---|---|---|---|---|---|
 | TF-IDF + logistic regression | 3 (deterministic) | 0.680 | 0.693 | 0.687 | 0.645 | n/a | 1.5 | 10 MB | ~0 |
-| Zero-shot Groq `qwen3.8-27b` | 1 | 0.902 | 0.903 | 0.927 | 0.877 | 100% | n/a (hosted) | n/a | ~0.32 |
-| Zero-shot Gemini `3.1-flash-lite` | 1 | 0.891 | 0.895 | 0.945 | 0.937 | 98.5% | n/a (hosted) | n/a | ~0.32 |
-| Few-shot (same models) | | pending: free-tier daily quota used up, rerun after reset | | | | | | | |
-| XLM-R base, 2 heads | 3 | pending (Kaggle run) | | | | | | | |
-| Qwen2.5-1.5B QLoRA, JSON output | 3 | pending (Kaggle run) | | | | | | | |
+| **XLM-R base, 2 heads (fine-tuned)** | 3 | 0.767 ± 0.022 | **0.771 ± 0.021** | 0.721 ± 0.023 | **0.671 ± 0.019** | n/a | 53 (35 as ONNX fp32) | 1.1 GB | ~0.0006 |
+| Qwen2.5-1.5B QLoRA, JSON output | 3 | 0.736 ± 0.018 | 0.745 ± 0.015 | 0.693 ± 0.018 | 0.665 ± 0.019 | 100% | not measured (GPU 1.7 s) | 3 GB merged | not measured |
+| Zero-shot Groq `qwen3.8-27b` | 1 | 0.902 | 0.903 | 0.927 | 0.877 | 100% | hosted | n/a | ~0.32 list price |
+| Zero-shot Gemini `3.1-flash-lite` | 1 | 0.891 | 0.895 | 0.945 | 0.937 | 98.5% | hosted | n/a | ~0.32 list price |
+| Few-shot (same models) | | not run: free-tier daily quota used up | | | | | | | |
 
-Macro-F1 on the human-written 52 vs the AI-written 223 messages (`reports/results.md`):
+Macro-F1 on the 52 human-written vs the 223 AI-written messages (intent / mood):
 
-| Model | AI-written (intent / mood) | Human-written (intent / mood) |
+| Model | AI-written | Human-written |
 |---|---|---|
 | TF-IDF | 0.709 / 0.647 | 0.621 / 0.572 |
+| XLM-R (3 seeds) | 0.805 / 0.640 | 0.607 / 0.759 |
+| Qwen QLoRA (3 seeds) | 0.769 / 0.652 | 0.642 / 0.688 |
 | Zero-shot qwen3.8-27b | 0.912 / 0.892 | 0.836 / 0.808 |
 | Zero-shot Gemini 3.1-flash-lite | 0.929 / 0.965 | 0.748 / 0.825 |
 
-What this shows so far: (1) a zero-shot LLM beats the TF-IDF baseline by about 20 intent and 25-30 mood macro-F1 points; (2) every model scores lower on the human-written messages, as expected, and the gap is largest for Gemini on intent (0.93 vs 0.75); (3) TF-IDF is nearly blind on Urdu script (intent macro-F1 0.29, against 0.76 on English); the LLMs stay between 0.92 and 0.94 there; (4) the hosted LLMs are strong but need internet, cost money at scale and cannot be inspected, which is the case for the fine-tuned small models still to be trained.
+**What the numbers say**
+1. **Fine-tuning helps, but less than hoped.** Overall, XLM-R beats TF-IDF by 8 intent and 3 mood macro-F1 points. On the human-written messages the encoder's intent score (0.607) is no better than TF-IDF's (0.621); only its mood score is clearly better (0.759 vs 0.572). The fine-tuned models were trained on LLM-written text and lose most of their lead on real typing.
+2. **Zero-shot LLMs are far stronger than any model I trained**: about 13 intent points and 20 to 27 mood points above XLM-R overall, and ahead on the human-written messages too. The trade is that they need internet, send customer text to a third party, and cost money at scale.
+3. **Urdu script is the weak spot of the small models** (intent macro-F1: XLM-R 0.55, LoRA 0.47, TF-IDF 0.29, against 0.92 to 0.94 for the LLMs). Only about 15 percent of the training data was in Urdu script and it was LLM-written.
+4. **The two fine-tuned models are indistinguishable** within seed noise, so the 1.5B LLM's extra size buys nothing here.
+5. **Angry detection (what the agent integration uses):** on the 31 angry test messages, XLM-R has precision 0.58 and recall 0.81, Gemini zero-shot 0.97 and 0.90, TF-IDF 0.61 recall. With the small encoder, about 4 in 10 auto-flags would be false alarms.
 
-**Ship decision (provisional).** The rule was fixed before any result existed: best mean macro-F1 among models under 100 ms CPU per message, scores within 0.01 counted as a tie and given to the smaller model. Hosted APIs have no CPU latency, so they cannot win under this rule. Today only TF-IDF is eligible, so the report names it, marked provisional. The fine-tuned encoder and LoRA model decide the real winner once the Kaggle runs are in.
+**Ship decision.** The rule was fixed in `PLAN.md` before any result existed: best mean macro-F1 among models under 100 ms CPU per message; hosted APIs have no CPU latency and cannot win. **Winner under the rule: the XLM-R encoder (seed 42, chosen on the dev set, not the test set), served as ONNX fp32 at about 35 ms per message.** The LoRA model is excluded because its CPU latency was not measured. My recommendation differs from the rule's outcome in one respect: if internet and cost are acceptable, the hosted zero-shot LLM is the more accurate classifier, especially for the angry flag. For the WhatsApp agent I would start with `ANGRY_AUTOFLAG=0` (show the tags only), watch real flags for a few days, and then enable the flag with a higher threshold, or use the LLM for the mood check.
 
-Cost notes: self-hosted cost = CPU time x an assumed $0.04/hour 2-vCPU VM; hosted cost = tokens x list price. Constants live in `src/ruc/eval/cost.py`. Hosted-model rows use free-tier access, so their real cash cost to me was $0; the figure is the list-price equivalent.
+Quantization finding: ONNX export is lossless, but int8 dynamic quantization is 3x faster and 4x smaller at a cost of 9 intent and 11 mood macro-F1 points, so it is not shipped (`reports/quantization.md`).
+
+Cost notes: self-hosted = CPU time at an assumed $0.04/hour; hosted = tokens at list price (the runs themselves used free tiers). Constants in `src/ruc/eval/cost.py`.
 
 ### Per-language results
-`reports/results.md` has intent and mood macro-F1 by language (English 81, Roman Urdu 91, Urdu script 53, mixed 50 messages). Bootstrap 95% CIs are stored in each `metrics.json`.
+`reports/results.md` has the full per-language tables (English 81, Roman Urdu 91, Urdu script 53, mixed 50 messages). For XLM-R intent: English 0.85, mixed 0.94, Roman Urdu 0.68, Urdu script 0.55. Bootstrap 95% CIs are in each `metrics.json` (XLM-R seed 42: intent 0.73 to 0.83, mood 0.62 to 0.74).
 
 ### Test-set quality
-Labels were checked against the writer's intent for the AI-written messages: intent agreement 94.7% (kappa 0.94), mood 94.3% (kappa 0.90). The 5% disagreements are mostly `price_or_menu` vs `other` and neutral vs unhappy. That is a ceiling on how well anything can score on these labels.
+Against the writer's intended labels for the AI-written messages, the maintainer's labels agree on intent 94.7% (kappa 0.94) and mood 94.3% (kappa 0.90). The disagreements are mostly `price_or_menu` vs `other` and neutral vs unhappy. That is roughly the ceiling for these labels.
 
 ## Augmentation ablation
-Design: same model, same 5 seeds, train on base / base + each augmentation / all, plus normalizer on/off. A change counts as "helped" only if the mean gain is positive and larger than twice the seed-to-seed standard deviation of the gain (`src/ruc/eval/ablation.py`). Encoder version runs on Kaggle with the same code.
+Same model, 3 to 5 seeds, train on base / base + each augmentation / all, plus normalizer on/off. A change counts only if the mean gain is positive, beyond twice the seed spread and at least 0.02 macro-F1 (smaller gains are inside the noise of a 275-message test set). Code: `src/ruc/eval/ablation.py`; full tables in `reports/ablation_encoder.md` and `reports/ablation_tfidf.md`.
 
-TF-IDF + logistic regression on the 275-message test set, 5 seeds (`reports/ablation_tfidf.md`; the encoder version runs on Kaggle with the same code). A change counts only if the mean gain is positive, beyond twice the seed spread and at least 0.02 macro-F1 (a smaller gain is inside the noise of a test set this size):
+**XLM-R (3 seeds each):** nothing cleared the bar. Intent macro-F1 base 0.771; typos +0.020 (borderline, the best single one), emoji +0.010, all five together +0.012, spelling +0.001, vowels +0.001, code switching -0.003, no normalizer -0.004. Mood base 0.671; all five together +0.027 (not beyond the seed spread of 0.043), emoji +0.020, code switching +0.014, vowels +0.013, typos +0.010, spelling -0.001, no normalizer +0.001. So augmentation might help a little, mostly for mood, but the data cannot show it reliably at this sample size.
 
-- **Intent:** nothing clearly helped. Base 0.693; code switching +0.009, typos +0.003, emoji +0.001, spelling -0.001, vowels -0.002, all five together -0.002; no normalizer +0.006. All "no clear effect".
-- **Mood:** dropping vowels **hurt** (0.645 -> 0.617, -0.028). Typos were borderline (-0.020, just under the threshold). Spelling variants (+0.006), emoji, code switching and the normalizer on/off made no clear difference.
-- So for a bag-of-characters model, these augmentations are not worth adding by default; the normalizer neither helps nor hurts here. Whether they help the encoder is open until the Kaggle runs finish.
-- The normalizer rewrites 5.3% of tokens on the 19.5k-message UCI Roman Urdu corpus and shrinks its vocabulary from 32,255 to 31,594 types (`scripts/normalizer_report.py`), a modest effect because most of that vocabulary is a long tail of rare words.
+**TF-IDF (5 seeds):** nothing helped intent (all within ±0.009). Dropping vowels hurt mood (0.645 to 0.617, -0.028); typos were borderline (-0.020). The normalizer on/off made no clear difference for either model.
+
+The normalizer rewrites 5.3% of tokens on the 19.5k-message UCI Roman Urdu corpus and shrinks its vocabulary from 32,255 to 31,594 types (`scripts/normalizer_report.py`), a modest effect because most of that vocabulary is a long tail of rare words. Honest takeaway: spelling variation was not the bottleneck; the gap between LLM-written training data and real typing was.
 
 ## Error analysis
-Generated by `python scripts/make_report.py` into `reports/results.md` with transparent rules. For the TF-IDF baseline, 142 of 275 test messages (52%) have a wrong intent or mood. Causes by first matching rule: mood-only errors 54, uncategorised 39, Urdu script 27, multi-intent 18, sarcasm 2, very short 2. Main findings:
+`reports/results.md` is generated by `scripts/make_report.py` and groups failures by cause with transparent rules. For the shipped XLM-R (seed 42), 120 of 275 test messages (44%) have a wrong intent or mood. By first matching rule: mood-only errors 59, uncategorised 30, multi-intent 14, Urdu script 13, sarcasm 2, very short 2.
 
-- **Mood is the weak spot of the baseline.** It over-predicts `happy` and `angry` on neutral messages (neutral to happy 26, to unhappy 13, to angry 12) because mood words overlap with ordinary request words in its n-grams.
-- **Urdu script:** TF-IDF intent macro-F1 is 0.29 on Urdu script and 0.76 on English. The training data contains much less Urdu script, and character n-grams from the LLM-generated text transfer poorly to human typing.
-- **Confused intents:** `other` vs `price_or_menu` (10), `delivery_or_area` vs `order` (8), `complaint` vs `custom_cake` (6). Several of these are label-boundary cases (for example "address change" can be an order or a delivery question), so some errors are label ambiguity, not model mistakes. The two annotators' agreement ceiling is about 95%.
-- Error analysis for the fine-tuned models is added after their runs.
+- **Mood is the hard task.** The most common errors are neutral predicted as happy (19), unhappy predicted as neutral (14) and neutral predicted as angry (10). Short confirmations like "yes confirm kar do" or "pls add candles aur knife bhi" get a `happy` mood. The model learned that cheerful words and emoji in the LLM-written data mean happy, but real customers write polite, plain requests. Fix: more neutral, plain-style training data.
+- **Label-boundary intents.** `other` predicted as `price_or_menu` (12), `delivery_or_area` as `order` (6), `complaint` as `custom_cake` (4). Several are cases where reasonable people disagree ("address change", "haan ji theek hai, cash pe bhej dein" is an order or a payment message). The labeling agreement of about 95% is a ceiling on what these labels can reward.
+- **Urdu script and Roman Urdu are weaker than English and mixed text** for the fine-tuned models (see per-language results). A direct data fix: more and more varied Urdu-script training text.
+- **Sarcasm** was rare in the test set (2 failures), so this test set says little about it.
 
 ## Explainability
-For the encoder: **integrated gradients on the input embeddings** (own implementation, `src/ruc/explain/ig.py`), aggregated from sub-tokens to words, with a completeness check (attributions must sum to the change in the predicted probability). Chosen over raw attention because attention weights are not reliable explanations; occlusion (drop a word, watch the probability) validates IG and explains the TF-IDF model and the ONNX model. The Space shows the words as green/red highlights.
+For the encoder: **integrated gradients on the input embeddings** (own implementation, `src/ruc/explain/ig.py`), aggregated from sub-tokens to words, with a completeness check (attributions should sum to the change in the predicted probability). Chosen over raw attention because attention weights are not reliable explanations; occlusion (drop a word, watch the probability) is the cross-check and also explains the TF-IDF and ONNX models. The Space shows the words as green/red highlights.
+
+How reliable is it? `reports/explain_examples.md` shows 7 real messages. Good cases make sense ("mera order kahan hai!!! 3 ghante" -> `hai!!!` drives angry; "Do you deliver to Bahria Town?" -> `deliver`, `town?` drive delivery_or_area). But the check also found limits: the completeness error is large when the model is almost certain (0.84 for "shukriya, cake zabardast tha", 0.28 for one complaint), and IG's word ranking agrees only moderately with occlusion (mean rank correlation 0.42 on those 7 messages). So the demo and the API show the completeness error and the Space warns when it exceeds 0.1. Treat the highlights as a rough guide, not proof.
 
 ## Try it
 ```bash
@@ -99,13 +109,14 @@ curl -s localhost:8100/classify -H "content-type: application/json" -d "{\"text\
 - `scripts/push_to_hub.py --dry-run` shows exactly what would be uploaded; you run it with your own token.
 
 ## Offline with Ollama
-Only the LLM can run in Ollama (an XLM-R classifier cannot), so this is the offline generative alternative.
+Only the LLM can run in Ollama (an XLM-R classifier cannot), so this is the offline generative alternative; the encoder's offline path is the ONNX model (`scripts/export_onnx.py`, `OnnxBackend`). **Status: not exported yet.** The adapter is merged (`scripts/merge_lora.py` worked: a 3 GB merged model), but this machine's Ollama (0.40) cannot import Qwen2 safetensors (it only supports MLX architectures), so the GGUF has to be made with llama.cpp, which I did not clone and run without your approval. To finish it yourself:
 ```bash
-bash scripts/export_gguf.sh checkpoints/lora-s13          # merge adapter, convert, quantise (Q4_K_M, Q8_0)
+bash scripts/export_gguf.sh checkpoints/lora-s13          # merge, convert, quantise with llama.cpp (needs git, cmake, a C++ compiler)
 ollama create sweetcrumbs-classifier -f ollama/Modelfile
 ollama run sweetcrumbs-classifier "mera order kahan hai bhai"
-python scripts/bench_cpu.py --encoder checkpoints/encoder-s13 --onnx onnx/encoder --ollama sweetcrumbs-classifier   # speed table -> reports/speed.md
+python scripts/bench_cpu.py --encoder checkpoints/encoder-s42 --onnx onnx/encoder --ollama sweetcrumbs-classifier   # speed table -> reports/speed.md
 ```
+Measured on this laptop's CPU so far (batch 1, `reports/results.md`): PyTorch fp32 53 ms, ONNX fp32 35 ms per message. The LoRA model took about 1.7 s per message on the Kaggle GPU with `generate`, so expect it to be much slower than the encoder on CPU.
 
 ## WhatsApp agent integration
 `docs/whatsapp-agent-integration.patch` (also a branch `feat/message-classifier` in the agent repo, not merged) adds: a safe classifier client (2 s timeout, falls back to current behaviour), a `message_tags` table, intent/mood chips in the dashboard inbox, and auto-flagging of confidently angry customers into a high-priority escalation with one apology and a kill switch. The agent's own suite passes with it (225 tests, 16 new). See `docs/whatsapp-agent-PR.md`.
@@ -117,12 +128,12 @@ python scripts/bench_cpu.py --encoder checkpoints/encoder-s13 --onnx onnx/encode
 CPU-only, no GPU, no internet: normalizer, augmentations, split and leakage (including a deliberately leaky fixture that must fail), dedupe, JSON parsing, metrics, ablation rule, generation cache/resume/quota with a fake client, human-set tooling, encoder and LoRA training on tiny random models, integrated gradients completeness, ONNX export parity, API. GitHub Actions runs ruff and pytest on Python 3.11 (heavy-dependency tests skip when torch is absent).
 
 ## What I would improve next
-1. Collect more real messages (a few hundred from the actual business, with consent) and measure the synthetic-to-real gap directly.
-2. A second annotator on the whole test set, and a mood scale agreed with the shop owner (what counts as "angry" is a business decision).
-3. Tune the angry-flag threshold on real chats for precision, and add a "calm down" template reply before handoff.
-4. Try Qwen3-1.7B and a distilled multilingual encoder; compare against the fine-tuned LLM at equal latency.
-5. Active learning: send low-confidence and flagged messages to the labeling app.
-6. Voice notes (very common on WhatsApp): add speech-to-text in front.
+1. **More real messages** (a few hundred from the actual business, with consent). The biggest finding is the gap between LLM-written training text and real typing; only real data closes it.
+2. **More, and more varied, Urdu-script and plain neutral-style training data**: Urdu script (intent macro-F1 0.55) and neutral-vs-happy mood confusion are the two largest fixable errors.
+3. **Second annotator on the whole test set** and a mood scale agreed with the shop owner (what counts as "angry" is a business decision); the human-written slice is only 52 messages.
+4. **Make the angry flag precise before enabling it:** the small encoder has 0.58 precision on `angry`. Tune the threshold on real chats, or confirm with the hosted LLM (0.97 precision) before handing a chat to staff.
+5. **Few-shot results and a stronger fine-tuned model**: finish few-shot after the quota reset; try Qwen3-1.7B and mixing real Roman Urdu text into fine-tuning; test static (calibrated) int8 quantization, which might recover the 9 points that dynamic int8 lost.
+6. **Voice notes** (very common on WhatsApp): add speech-to-text in front.
 
 ## Licenses and data
 Code: MIT. Data licenses and provenance: `DATA_LICENSES.md`. Labeling rules and tricky cases: `LABELS.md`. Base models: XLM-RoBERTa (MIT), Qwen2.5-1.5B-Instruct (Apache-2.0). The bakery is fictional; no real customer data is used anywhere.

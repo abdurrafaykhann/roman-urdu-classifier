@@ -36,7 +36,8 @@ Check `reports/human_sets.json` for `floor_shortfalls_test`: classes with too fe
 ```bash
 python scripts/eval.py --model tfidf --seed 13       # repeat for 42 and 2026
 python scripts/eval.py --model groq_zero
-python scripts/eval.py --model groq_few
+python scripts/eval.py --model groq_few   # Groq free tier: 200k tokens/day per model; this needs ~630k, so use Gemini after its daily reset:
+python scripts/eval.py --model groq_few --llm gemini --llm-model gemini-3.1-flash-lite --tag gemini-flashlite --min-interval 3
 python scripts/ablation_tfidf.py
 ```
 
@@ -62,3 +63,6 @@ Then fill the three links in README.md.
 
 ## 7. Connect the WhatsApp agent
 In the agent repo: `git merge feat/message-classifier` (or `git am docs/whatsapp-agent-integration.patch`), set `CLASSIFIER_URL`, `CLASSIFIER_API_KEY`, run the classifier service (`uvicorn ... --factory`, see README). Start with `ANGRY_AUTOFLAG=0` for a few days to watch the tags, then switch it on.
+
+## Status after the first Kaggle runs (done)
+Encoder and LoRA (3 seeds each) and the encoder ablation are in `runs/`; seed 42 was chosen on the dev set (`reports/seed_selection.md`); ONNX fp32 was exported and benchmarked on CPU (`reports/quantization.md`). Still open: few-shot (above), GGUF/Ollama (`bash scripts/export_gguf.sh checkpoints/lora-s13`, needs llama.cpp), Hugging Face publishing (step 6).

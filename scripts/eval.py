@@ -39,6 +39,8 @@ def main() -> None:
     ap.add_argument("--limit", type=int, default=None)
     ap.add_argument("--eval-file", default=None)
     ap.add_argument("--tag", default="")
+    ap.add_argument("--llm", choices=["groq", "gemini"], default="groq", help="hosted provider for the zero/few-shot models")
+    ap.add_argument("--llm-model", default=None, help="model id for the hosted provider")
     ap.add_argument("--min-interval", type=float, default=2.2, help="seconds between hosted-API calls; Groq free tier is 8000 tokens/min per model")
     args = ap.parse_args()
 
@@ -61,12 +63,12 @@ def main() -> None:
         lat = measure_latency(lambda t: model.predict([t]), [r["text"] for r in rows])
         size, cost = model.size_mb(), self_hosted_per_1k(lat["median_ms"])
     else:
-        from ruc.gen.llm import Cache, CachedClient, GroqClient
+        from ruc.gen.llm import Cache, CachedClient, GeminiClient, GroqClient
         from ruc.models.prompting import PromptClassifier, select_few_shot
 
         load_env()
-        client = CachedClient(GroqClient(temperature=0.0, max_tokens=300), Cache(ROOT / "data" / "cache" / "groq_eval.jsonl"), min_interval=args.min_interval,
-                              temperature_tag="t0")
+        inner = GroqClient(args.llm_model, temperature=0.0, max_tokens=300) if args.llm == "groq" else GeminiClient(args.llm_model, temperature=0.0)
+        client = CachedClient(inner, Cache(ROOT / "data" / "cache" / f"{args.llm}_eval.jsonl"), min_interval=args.min_interval, temperature_tag="t0")
         model = PromptClassifier(client, "zero" if args.model == "groq_zero" else "few", select_few_shot(train) if args.model == "groq_few" else None)
         preds = model.predict([r["text"] for r in rows])
         lat, size = {"median_ms": None}, None

@@ -1,6 +1,6 @@
 # Roman Urdu Customer Message Classifier
 
-A small fine-tuned language model that reads a WhatsApp message sent to a bakery and predicts its **intent** (9 classes) and the customer's **mood** (4 classes). It handles English, Roman Urdu (Urdu typed in English letters), Urdu script and code-mixed text, and plugs into the Sweet Crumbs Bakery WhatsApp agent to show tags in the admin dashboard and flag angry customers for a human. Four approaches are compared on one human-written test set: TF-IDF + logistic regression, a fine-tuned multilingual encoder, a QLoRA-tuned 1.5B instruction model that emits strict JSON, and zero/few-shot prompting of a hosted LLM.
+A small fine-tuned language model that reads a WhatsApp message sent to a bakery and predicts its **intent** (9 classes) and the customer's **mood** (4 classes). It handles English, Roman Urdu (Urdu typed in English letters), Urdu script and code-mixed text, and plugs into the Sweet Crumbs Bakery WhatsApp agent to show tags in the admin dashboard and flag angry customers for a human. Four approaches are compared on one blind-labeled test set (223 AI-written and 52 human-written messages): TF-IDF + logistic regression, a fine-tuned multilingual encoder, a QLoRA-tuned 1.5B instruction model that emits strict JSON, and zero/few-shot prompting of a hosted LLM.
 
 > **Project status.** Data pipeline, labeling tools, four model families, evaluation, ONNX/FastAPI serving, the Gradio demo and the WhatsApp-agent integration are built and tested (283 CPU tests). Trained and evaluated on the test set: TF-IDF, XLM-R (3 seeds), Qwen2.5-1.5B QLoRA (3 seeds), zero-shot Groq and Gemini. **Not done:** Hugging Face publishing (`RUNBOOK.md` has the commands), and a real classifier-service trial against live chats.
 
@@ -145,7 +145,7 @@ CPU-only, no GPU, no internet: normalizer, augmentations, split and leakage (inc
 2. **More, and more varied, Urdu-script and plain neutral-style training data**: Urdu script (intent macro-F1 0.55) and neutral-vs-happy mood confusion are the two largest fixable errors.
 3. **Second annotator on the whole test set** and a mood scale agreed with the shop owner (what counts as "angry" is a business decision); the human-written slice is only 52 messages.
 4. **Make the angry flag precise before enabling it:** the small encoder has 0.58 precision on `angry`. Tune the threshold on real chats, or confirm with the hosted LLM (0.97 precision) before handing a chat to staff.
-5. **Few-shot results and a stronger fine-tuned model**: finish few-shot after the quota reset; try Qwen3-1.7B and mixing real Roman Urdu text into fine-tuning; test static (calibrated) int8 quantization, which might recover the 9 points that dynamic int8 lost.
+5. **A stronger fine-tuned model**: use the prompted LLM's answers on unlabeled real messages as extra training data (distillation); try Qwen3-1.7B and mixing real Roman Urdu text into fine-tuning; test static (calibrated) int8 quantization, which might recover the 9 points that dynamic int8 lost.
 6. **Voice notes** (very common on WhatsApp): add speech-to-text in front.
 
 ## Licenses and data

@@ -9,6 +9,7 @@ Rows named `...-cpu-...` re-evaluate one saved model on this laptop's CPU (batch
 | Model | Seeds | Intent acc | Intent macro-F1 | Mood acc | Mood macro-F1 | Valid JSON | CPU ms/msg | Size MB | $ / 1k |
 |---|---|---|---|---|---|---|---|---|---|
 | encoder | 3 | 0.767 ± 0.022 | 0.771 ± 0.021 | 0.721 ± 0.023 | 0.671 ± 0.019 | 1.000 ± 0.000 | n/a | 1112.2 ± 0.0 | 0.0001 ± 0.0000 |
+| groq_few-gemini-flashlite | 1 | 0.920 | 0.923 | 0.938 | 0.929 | 1.000 | n/a | n/a | 1.0580 |
 | groq_zero-gemini-flashlite | 1 | 0.891 | 0.895 | 0.945 | 0.937 | 0.985 | n/a | n/a | 0.3198 |
 | groq_zero-qwen27b | 1 | 0.902 | 0.903 | 0.927 | 0.877 | 1.000 | n/a | n/a | 0.3199 |
 | lora | 3 | 0.736 ± 0.018 | 0.745 ± 0.015 | 0.693 ± 0.018 | 0.665 ± 0.019 | 1.000 ± 0.000 | n/a | n/a | 0.0187 ± 0.0002 |
@@ -24,6 +25,7 @@ Rows named `...-cpu-...` re-evaluate one saved model on this laptop's CPU (batch
 | Model | english (n) | roman_urdu (n) | urdu_script (n) | mixed (n) |
 |---|---|---|---|---|
 | encoder | 0.846 ± 0.034 (81) | 0.684 ± 0.024 (91) | 0.549 ± 0.060 (53) | 0.938 ± 0.021 (50) |
+| groq_few-gemini-flashlite | 0.925 (81) | 0.850 (91) | 0.959 (53) | 0.990 (50) |
 | groq_zero-gemini-flashlite | 0.904 (81) | 0.819 (91) | 0.918 (53) | 0.977 (50) |
 | groq_zero-qwen27b | 0.890 (81) | 0.823 (91) | 0.936 (53) | 0.985 (50) |
 | lora | 0.850 ± 0.012 (81) | 0.659 ± 0.009 (91) | 0.468 ± 0.045 (53) | 0.878 ± 0.013 (50) |
@@ -39,6 +41,7 @@ Rows named `...-cpu-...` re-evaluate one saved model on this laptop's CPU (batch
 | Model | english (n) | roman_urdu (n) | urdu_script (n) | mixed (n) |
 |---|---|---|---|---|
 | encoder | 0.676 ± 0.030 (81) | 0.650 ± 0.023 (91) | 0.593 ± 0.108 (53) | 0.652 ± 0.042 (50) |
+| groq_few-gemini-flashlite | 0.912 (81) | 0.930 (91) | 0.933 (53) | 0.922 (50) |
 | groq_zero-gemini-flashlite | 0.952 (81) | 0.934 (91) | 0.899 (53) | 0.922 (50) |
 | groq_zero-qwen27b | 0.877 (81) | 0.851 (91) | 0.877 (53) | 0.922 (50) |
 | lora | 0.701 ± 0.010 (81) | 0.655 ± 0.029 (91) | 0.598 ± 0.032 (53) | 0.586 ± 0.053 (50) |
@@ -54,6 +57,7 @@ Rows named `...-cpu-...` re-evaluate one saved model on this laptop's CPU (batch
 | Model | ai_written intent F1 / mood F1 (n) | human intent F1 / mood F1 (n) |
 |---|---|---|
 | encoder | 0.805 ± 0.021 / 0.640 ± 0.025 (223) | 0.607 ± 0.020 / 0.759 ± 0.011 (52) |
+| groq_few-gemini-flashlite | 0.937 / 0.946 (223) | 0.850 / 0.863 (52) |
 | groq_zero-gemini-flashlite | 0.929 / 0.965 (223) | 0.748 / 0.825 (52) |
 | groq_zero-qwen27b | 0.912 / 0.892 (223) | 0.836 / 0.808 (52) |
 | lora | 0.769 ± 0.010 / 0.652 ± 0.025 (223) | 0.642 ± 0.033 / 0.688 ± 0.002 (52) |
@@ -70,6 +74,7 @@ Rule (fixed in PLAN.md): best mean macro-F1 among models under 100 ms CPU/messag
 
 Candidates (score = mean of intent and mood macro-F1, averaged over seeds; latency from the CPU benchmark rows):
 
+- groq_few-gemini-flashlite: score 0.926, CPU n/a
 - groq_zero-gemini-flashlite: score 0.916, CPU n/a
 - groq_zero-qwen27b: score 0.890, CPU n/a
 - encoder: score 0.721, CPU 53 ms
@@ -78,6 +83,7 @@ Candidates (score = mean of intent and mood macro-F1, averaged over seeds; laten
 
 **Winner: encoder** (highest score among eligible (0.721)).
 
+- excluded groq_few-gemini-flashlite: no CPU latency measured (hosted API or not benchmarked)
 - excluded groq_zero-gemini-flashlite: no CPU latency measured (hosted API or not benchmarked)
 - excluded groq_zero-qwen27b: no CPU latency measured (hosted API or not benchmarked)
 - excluded lora: 3866 ms exceeds the 100 ms budget

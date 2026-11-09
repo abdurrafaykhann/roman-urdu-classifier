@@ -2,7 +2,7 @@
 
 A small fine-tuned language model that reads a WhatsApp message sent to a bakery and predicts its **intent** (9 classes) and the customer's **mood** (4 classes). It handles English, Roman Urdu (Urdu typed in English letters), Urdu script and code-mixed text, and plugs into the Sweet Crumbs Bakery WhatsApp agent to show tags in the admin dashboard and flag angry customers for a human. Four approaches are compared on one human-written test set: TF-IDF + logistic regression, a fine-tuned multilingual encoder, a QLoRA-tuned 1.5B instruction model that emits strict JSON, and zero/few-shot prompting of a hosted LLM.
 
-> **Project status.** Data pipeline, labeling tools, four model families, evaluation, ONNX/FastAPI serving, the Gradio demo and the WhatsApp-agent integration are built and tested (283 CPU tests). Trained and evaluated on the test set: TF-IDF, XLM-R (3 seeds), Qwen2.5-1.5B QLoRA (3 seeds), zero-shot Groq and Gemini. **Not done:** few-shot prompting (free-tier daily quotas ran out; one command finishes it, see `RUNBOOK.md`), Hugging Face publishing (`RUNBOOK.md` has the commands), and a real classifier-service trial against live chats.
+> **Project status.** Data pipeline, labeling tools, four model families, evaluation, ONNX/FastAPI serving, the Gradio demo and the WhatsApp-agent integration are built and tested (283 CPU tests). Trained and evaluated on the test set: TF-IDF, XLM-R (3 seeds), Qwen2.5-1.5B QLoRA (3 seeds), zero-shot Groq and Gemini. **Not done:** Hugging Face publishing (`RUNBOOK.md` has the commands), and a real classifier-service trial against live chats.
 
 ## Pipeline
 
@@ -38,7 +38,7 @@ The test set has two sources: 223 messages written by an AI assistant (`source=a
 | same adapter, merged + GGUF Q8_0 in Ollama, CPU only | 1 (seed 13) | 0.775 | 0.781 | 0.767 | 0.714 | 100% | **3,866** (p95 5,335) | 1.6 GB | ~0.043 |
 | Zero-shot Groq `qwen3.8-27b` | 1 | 0.902 | 0.903 | 0.927 | 0.877 | 100% | hosted | n/a | ~0.32 list price |
 | Zero-shot Gemini `3.1-flash-lite` | 1 | 0.891 | 0.895 | 0.945 | 0.937 | 98.5% | hosted | n/a | ~0.32 list price |
-| Few-shot (same models) | | not run: free-tier daily quota used up | | | | | | | |
+| **Few-shot** Gemini `3.1-flash-lite` (27 train examples in the prompt) | 1 | 0.920 | **0.923** | 0.938 | 0.929 | 100% | hosted | n/a | ~1.06 list price |
 
 Macro-F1 on the 52 human-written vs the 223 AI-written messages (intent / mood):
 
@@ -50,13 +50,14 @@ Macro-F1 on the 52 human-written vs the 223 AI-written messages (intent / mood):
 | Qwen merged GGUF Q8 in Ollama (1 seed) | 0.798 / 0.708 | 0.696 / 0.684 |
 | Zero-shot qwen3.8-27b | 0.912 / 0.892 | 0.836 / 0.808 |
 | Zero-shot Gemini 3.1-flash-lite | 0.929 / 0.965 | 0.748 / 0.825 |
+| Few-shot Gemini 3.1-flash-lite | 0.937 / 0.946 | **0.850 / 0.863** |
 
 **What the numbers say**
 1. **Fine-tuning helps, but less than hoped.** Overall, XLM-R beats TF-IDF by 8 intent and 3 mood macro-F1 points. On the human-written messages the encoder's intent score (0.607) is no better than TF-IDF's (0.621); only its mood score is clearly better (0.759 vs 0.572). The fine-tuned models were trained on LLM-written text and lose most of their lead on real typing.
-2. **Zero-shot LLMs are far stronger than any model I trained**: about 13 intent points and 20 to 27 mood points above XLM-R overall, and ahead on the human-written messages too. The trade is that they need internet, send customer text to a third party, and cost money at scale.
+2. **Prompted LLMs are far stronger than any model I trained**: about 12 to 15 intent points and 20 to 27 mood points above XLM-R overall, and ahead on the human-written messages too. Few-shot examples helped the same Gemini model most where it mattered: intent on the human-written messages rose from 0.748 to 0.850 and overall from 0.895 to 0.923, at about 3x the token cost. The trade is that they need internet, send customer text to a third party, and cost money at scale.
 3. **Urdu script is the weak spot of the small models** (intent macro-F1: XLM-R 0.55, LoRA 0.47, TF-IDF 0.29, against 0.92 to 0.94 for the LLMs). Only about 15 percent of the training data was in Urdu script and it was LLM-written.
 4. **The two fine-tuned models are close, and the LLM is about 100 times slower.** In the Kaggle runs XLM-R and the 4-bit LoRA model are within seed noise of each other. The merged GGUF Q8 version of the LoRA adapter scored higher in the single run I could do locally (intent 0.781, mood 0.714), probably because merging into fp16 weights removes the 4-bit inference error, though one seed cannot prove it. But it needs 3.9 s per message on CPU against 35 ms for the ONNX encoder, so it cannot meet a 100 ms budget.
-5. **Angry detection (what the agent integration uses):** on the 31 angry test messages, XLM-R has precision 0.58 and recall 0.81, Gemini zero-shot 0.97 and 0.90, TF-IDF 0.61 recall. With the small encoder, about 4 in 10 auto-flags would be false alarms.
+5. **Angry detection (what the agent integration uses):** on the 31 angry test messages, XLM-R has precision 0.58 and recall 0.81, Gemini zero-shot 0.97 and 0.90, Gemini few-shot 1.00 and 0.87, TF-IDF 0.61 recall. With the small encoder, about 4 in 10 auto-flags would be false alarms.
 
 **Ship decision.** The rule was fixed in `PLAN.md` before any result existed: best mean macro-F1 among models under 100 ms CPU per message; hosted APIs have no CPU latency and cannot win. **Winner under the rule: the XLM-R encoder (seed 42, chosen on the dev set, not the test set), served as ONNX fp32 at about 35 ms per message.** The LoRA model scores slightly higher than the encoder in its local GGUF run but takes 3.9 s per message on CPU, so it is excluded by the latency budget. My recommendation differs from the rule's outcome in one respect: if internet and cost are acceptable, the hosted zero-shot LLM is the more accurate classifier, especially for the angry flag. For the WhatsApp agent I would start with `ANGRY_AUTOFLAG=0` (show the tags only), watch real flags for a few days, and then enable the flag with a higher threshold, or use the LLM for the mood check.
 

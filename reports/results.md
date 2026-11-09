@@ -12,6 +12,7 @@ Rows named `...-cpu-...` re-evaluate one saved model on this laptop's CPU (batch
 | groq_zero-gemini-flashlite | 1 | 0.891 | 0.895 | 0.945 | 0.937 | 0.985 | n/a | n/a | 0.3198 |
 | groq_zero-qwen27b | 1 | 0.902 | 0.903 | 0.927 | 0.877 | 1.000 | n/a | n/a | 0.3199 |
 | lora | 3 | 0.736 ± 0.018 | 0.745 ± 0.015 | 0.693 ± 0.018 | 0.665 ± 0.019 | 1.000 ± 0.000 | n/a | n/a | 0.0187 ± 0.0002 |
+| lora-ollama-q8-cpu | 1 | 0.775 | 0.781 | 0.767 | 0.714 | 1.000 | 3866.2 | 1646.6 | 0.0430 |
 | tfidf | 3 | 0.680 ± 0.000 | 0.693 ± 0.000 | 0.687 ± 0.000 | 0.645 ± 0.000 | 1.000 ± 0.000 | 1.5 ± 0.0 | 10.3 ± 0.0 | 0.0000 ± 0.0000 |
 | xlmr-onnx-fp32-cpu | 1 | 0.778 | 0.782 | 0.731 | 0.681 | 1.000 | 34.9 | 1110.1 | 0.0004 |
 | xlmr-onnx-int8-cpu | 1 | 0.691 | 0.694 | 0.604 | 0.567 | 1.000 | 11.0 | 278.3 | 0.0001 |
@@ -26,6 +27,7 @@ Rows named `...-cpu-...` re-evaluate one saved model on this laptop's CPU (batch
 | groq_zero-gemini-flashlite | 0.904 (81) | 0.819 (91) | 0.918 (53) | 0.977 (50) |
 | groq_zero-qwen27b | 0.890 (81) | 0.823 (91) | 0.936 (53) | 0.985 (50) |
 | lora | 0.850 ± 0.012 (81) | 0.659 ± 0.009 (91) | 0.468 ± 0.045 (53) | 0.878 ± 0.013 (50) |
+| lora-ollama-q8-cpu | 0.850 (81) | 0.724 (91) | 0.547 (53) | 0.949 (50) |
 | tfidf | 0.760 ± 0.000 (81) | 0.665 ± 0.000 (91) | 0.294 ± 0.000 (53) | 0.787 ± 0.000 (50) |
 | xlmr-onnx-fp32-cpu | 0.823 (81) | 0.706 (91) | 0.593 (53) | 0.961 (50) |
 | xlmr-onnx-int8-cpu | 0.756 (81) | 0.603 (91) | 0.514 (53) | 0.805 (50) |
@@ -40,6 +42,7 @@ Rows named `...-cpu-...` re-evaluate one saved model on this laptop's CPU (batch
 | groq_zero-gemini-flashlite | 0.952 (81) | 0.934 (91) | 0.899 (53) | 0.922 (50) |
 | groq_zero-qwen27b | 0.877 (81) | 0.851 (91) | 0.877 (53) | 0.922 (50) |
 | lora | 0.701 ± 0.010 (81) | 0.655 ± 0.029 (91) | 0.598 ± 0.032 (53) | 0.586 ± 0.053 (50) |
+| lora-ollama-q8-cpu | 0.776 (81) | 0.654 (91) | 0.684 (53) | 0.624 (50) |
 | tfidf | 0.642 ± 0.000 (81) | 0.719 ± 0.000 (91) | 0.535 ± 0.000 (53) | 0.603 ± 0.000 (50) |
 | xlmr-onnx-fp32-cpu | 0.676 (81) | 0.625 (91) | 0.696 (53) | 0.698 (50) |
 | xlmr-onnx-int8-cpu | 0.587 (81) | 0.514 (91) | 0.559 (53) | 0.560 (50) |
@@ -54,6 +57,7 @@ Rows named `...-cpu-...` re-evaluate one saved model on this laptop's CPU (batch
 | groq_zero-gemini-flashlite | 0.929 / 0.965 (223) | 0.748 / 0.825 (52) |
 | groq_zero-qwen27b | 0.912 / 0.892 (223) | 0.836 / 0.808 (52) |
 | lora | 0.769 ± 0.010 / 0.652 ± 0.025 (223) | 0.642 ± 0.033 / 0.688 ± 0.002 (52) |
+| lora-ollama-q8-cpu | 0.798 / 0.708 (223) | 0.696 / 0.684 (52) |
 | tfidf | 0.709 ± 0.000 / 0.647 ± 0.000 (223) | 0.621 ± 0.000 / 0.572 ± 0.000 (52) |
 | xlmr-onnx-fp32-cpu | 0.819 / 0.651 (223) | 0.600 / 0.749 (52) |
 | xlmr-onnx-int8-cpu | 0.713 / 0.511 (223) | 0.596 / 0.722 (52) |
@@ -69,14 +73,14 @@ Candidates (score = mean of intent and mood macro-F1, averaged over seeds; laten
 - groq_zero-gemini-flashlite: score 0.916, CPU n/a
 - groq_zero-qwen27b: score 0.890, CPU n/a
 - encoder: score 0.721, CPU 53 ms
-- lora: score 0.705, CPU n/a
+- lora: score 0.705, CPU 3866 ms
 - tfidf: score 0.669, CPU 1 ms
 
 **Winner: encoder** (highest score among eligible (0.721)).
 
 - excluded groq_zero-gemini-flashlite: no CPU latency measured (hosted API or not benchmarked)
 - excluded groq_zero-qwen27b: no CPU latency measured (hosted API or not benchmarked)
-- excluded lora: no CPU latency measured (hosted API or not benchmarked)
+- excluded lora: 3866 ms exceeds the 100 ms budget
 
 ### Error analysis: encoder (xlmr-torch-fp32-cpu-s42)
 

@@ -19,3 +19,5 @@ wandb/
 kaggle_upload/
 onnx/
 merged/
+llama.cpp/
+gguf/

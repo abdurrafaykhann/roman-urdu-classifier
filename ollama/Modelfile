@@ -1,5 +1,13 @@
-# Offline JSON classifier. Build:  ollama create sweetcrumbs-classifier -f ollama/Modelfile
-FROM ./gguf/ruc-qwen2.5-1.5b-q4_k_m.gguf
+# Offline JSON classifier. Needs gguf/ruc-qwen2.5-1.5b-q8_0.gguf (bash scripts/export_gguf.sh, or see README).
+#   ollama create sweetcrumbs-classifier -f ollama/Modelfile
+# The prompt format is the ChatML template the model was fine-tuned with.
+FROM ../gguf/ruc-qwen2.5-1.5b-q8_0.gguf
+TEMPLATE """{{ if .System }}<|im_start|>system
+{{ .System }}<|im_end|>
+{{ end }}<|im_start|>user
+{{ .Prompt }}<|im_end|>
+<|im_start|>assistant
+"""
 PARAMETER temperature 0
 PARAMETER num_predict 24
 PARAMETER stop "<|im_end|>"

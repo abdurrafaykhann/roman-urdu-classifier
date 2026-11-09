@@ -65,4 +65,4 @@ Then fill the three links in README.md.
 In the agent repo: `git merge feat/message-classifier` (or `git am docs/whatsapp-agent-integration.patch`), set `CLASSIFIER_URL`, `CLASSIFIER_API_KEY`, run the classifier service (`uvicorn ... --factory`, see README). Start with `ANGRY_AUTOFLAG=0` for a few days to watch the tags, then switch it on.
 
 ## Status after the first Kaggle runs (done)
-Encoder and LoRA (3 seeds each) and the encoder ablation are in `runs/`; seed 42 was chosen on the dev set (`reports/seed_selection.md`); ONNX fp32 was exported and benchmarked on CPU (`reports/quantization.md`). Still open: few-shot (above), GGUF/Ollama (`bash scripts/export_gguf.sh checkpoints/lora-s13`, needs llama.cpp), Hugging Face publishing (step 6).
+Encoder and LoRA (3 seeds each) and the encoder ablation are in `runs/`; seed 42 was chosen on the dev set (`reports/seed_selection.md`); ONNX fp32 was exported and benchmarked on CPU (`reports/quantization.md`). GGUF Q8_0 + Ollama done and evaluated on CPU (README, Offline with Ollama). Still open: few-shot (above) and Hugging Face publishing (step 6).

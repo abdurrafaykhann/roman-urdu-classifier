@@ -2,7 +2,7 @@
 
 A small fine-tuned language model that reads a WhatsApp message sent to a bakery and predicts its **intent** (9 classes) and the customer's **mood** (4 classes). It handles English, Roman Urdu (Urdu typed in English letters), Urdu script and code-mixed text, and plugs into the Sweet Crumbs Bakery WhatsApp agent to show tags in the admin dashboard and flag angry customers for a human. Four approaches are compared on one human-written test set: TF-IDF + logistic regression, a fine-tuned multilingual encoder, a QLoRA-tuned 1.5B instruction model that emits strict JSON, and zero/few-shot prompting of a hosted LLM.
 
-> **Project status.** Data pipeline, labeling tools, four model families, evaluation, ONNX/FastAPI serving, the Gradio demo and the WhatsApp-agent integration are built and tested (283 CPU tests). Trained and evaluated on the test set: TF-IDF, XLM-R (3 seeds), Qwen2.5-1.5B QLoRA (3 seeds), zero-shot Groq and Gemini. **Not done:** few-shot prompting (free-tier daily quotas ran out; one command finishes it, see below), the GGUF/Ollama export and Hugging Face publishing (`RUNBOOK.md` has the commands; the GGUF step needs llama.cpp, which I did not run without your say-so), and a real classifier-service trial against live chats.
+> **Project status.** Data pipeline, labeling tools, four model families, evaluation, ONNX/FastAPI serving, the Gradio demo and the WhatsApp-agent integration are built and tested (283 CPU tests). Trained and evaluated on the test set: TF-IDF, XLM-R (3 seeds), Qwen2.5-1.5B QLoRA (3 seeds), zero-shot Groq and Gemini. **Not done:** few-shot prompting (free-tier daily quotas ran out; one command finishes it, see `RUNBOOK.md`), Hugging Face publishing (`RUNBOOK.md` has the commands), and a real classifier-service trial against live chats.
 
 ## Pipeline
 
@@ -34,7 +34,8 @@ The test set has two sources: 223 messages written by an AI assistant (`source=a
 |---|---|---|---|---|---|---|---|---|---|
 | TF-IDF + logistic regression | 3 (deterministic) | 0.680 | 0.693 | 0.687 | 0.645 | n/a | 1.5 | 10 MB | ~0 |
 | **XLM-R base, 2 heads (fine-tuned)** | 3 | 0.767 ± 0.022 | **0.771 ± 0.021** | 0.721 ± 0.023 | **0.671 ± 0.019** | n/a | 53 (35 as ONNX fp32) | 1.1 GB | ~0.0006 |
-| Qwen2.5-1.5B QLoRA, JSON output | 3 | 0.736 ± 0.018 | 0.745 ± 0.015 | 0.693 ± 0.018 | 0.665 ± 0.019 | 100% | not measured (GPU 1.7 s) | 3 GB merged | not measured |
+| Qwen2.5-1.5B QLoRA, JSON output (Kaggle, 4-bit inference) | 3 | 0.736 ± 0.018 | 0.745 ± 0.015 | 0.693 ± 0.018 | 0.665 ± 0.019 | 100% | see next row | | |
+| same adapter, merged + GGUF Q8_0 in Ollama, CPU only | 1 (seed 13) | 0.775 | 0.781 | 0.767 | 0.714 | 100% | **3,866** (p95 5,335) | 1.6 GB | ~0.043 |
 | Zero-shot Groq `qwen3.8-27b` | 1 | 0.902 | 0.903 | 0.927 | 0.877 | 100% | hosted | n/a | ~0.32 list price |
 | Zero-shot Gemini `3.1-flash-lite` | 1 | 0.891 | 0.895 | 0.945 | 0.937 | 98.5% | hosted | n/a | ~0.32 list price |
 | Few-shot (same models) | | not run: free-tier daily quota used up | | | | | | | |
@@ -45,7 +46,8 @@ Macro-F1 on the 52 human-written vs the 223 AI-written messages (intent / mood):
 |---|---|---|
 | TF-IDF | 0.709 / 0.647 | 0.621 / 0.572 |
 | XLM-R (3 seeds) | 0.805 / 0.640 | 0.607 / 0.759 |
-| Qwen QLoRA (3 seeds) | 0.769 / 0.652 | 0.642 / 0.688 |
+| Qwen QLoRA (3 seeds, Kaggle) | 0.769 / 0.652 | 0.642 / 0.688 |
+| Qwen merged GGUF Q8 in Ollama (1 seed) | 0.798 / 0.708 | 0.696 / 0.684 |
 | Zero-shot qwen3.8-27b | 0.912 / 0.892 | 0.836 / 0.808 |
 | Zero-shot Gemini 3.1-flash-lite | 0.929 / 0.965 | 0.748 / 0.825 |
 
@@ -53,10 +55,10 @@ Macro-F1 on the 52 human-written vs the 223 AI-written messages (intent / mood):
 1. **Fine-tuning helps, but less than hoped.** Overall, XLM-R beats TF-IDF by 8 intent and 3 mood macro-F1 points. On the human-written messages the encoder's intent score (0.607) is no better than TF-IDF's (0.621); only its mood score is clearly better (0.759 vs 0.572). The fine-tuned models were trained on LLM-written text and lose most of their lead on real typing.
 2. **Zero-shot LLMs are far stronger than any model I trained**: about 13 intent points and 20 to 27 mood points above XLM-R overall, and ahead on the human-written messages too. The trade is that they need internet, send customer text to a third party, and cost money at scale.
 3. **Urdu script is the weak spot of the small models** (intent macro-F1: XLM-R 0.55, LoRA 0.47, TF-IDF 0.29, against 0.92 to 0.94 for the LLMs). Only about 15 percent of the training data was in Urdu script and it was LLM-written.
-4. **The two fine-tuned models are indistinguishable** within seed noise, so the 1.5B LLM's extra size buys nothing here.
+4. **The two fine-tuned models are close, and the LLM is about 100 times slower.** In the Kaggle runs XLM-R and the 4-bit LoRA model are within seed noise of each other. The merged GGUF Q8 version of the LoRA adapter scored higher in the single run I could do locally (intent 0.781, mood 0.714), probably because merging into fp16 weights removes the 4-bit inference error, though one seed cannot prove it. But it needs 3.9 s per message on CPU against 35 ms for the ONNX encoder, so it cannot meet a 100 ms budget.
 5. **Angry detection (what the agent integration uses):** on the 31 angry test messages, XLM-R has precision 0.58 and recall 0.81, Gemini zero-shot 0.97 and 0.90, TF-IDF 0.61 recall. With the small encoder, about 4 in 10 auto-flags would be false alarms.
 
-**Ship decision.** The rule was fixed in `PLAN.md` before any result existed: best mean macro-F1 among models under 100 ms CPU per message; hosted APIs have no CPU latency and cannot win. **Winner under the rule: the XLM-R encoder (seed 42, chosen on the dev set, not the test set), served as ONNX fp32 at about 35 ms per message.** The LoRA model is excluded because its CPU latency was not measured. My recommendation differs from the rule's outcome in one respect: if internet and cost are acceptable, the hosted zero-shot LLM is the more accurate classifier, especially for the angry flag. For the WhatsApp agent I would start with `ANGRY_AUTOFLAG=0` (show the tags only), watch real flags for a few days, and then enable the flag with a higher threshold, or use the LLM for the mood check.
+**Ship decision.** The rule was fixed in `PLAN.md` before any result existed: best mean macro-F1 among models under 100 ms CPU per message; hosted APIs have no CPU latency and cannot win. **Winner under the rule: the XLM-R encoder (seed 42, chosen on the dev set, not the test set), served as ONNX fp32 at about 35 ms per message.** The LoRA model scores slightly higher than the encoder in its local GGUF run but takes 3.9 s per message on CPU, so it is excluded by the latency budget. My recommendation differs from the rule's outcome in one respect: if internet and cost are acceptable, the hosted zero-shot LLM is the more accurate classifier, especially for the angry flag. For the WhatsApp agent I would start with `ANGRY_AUTOFLAG=0` (show the tags only), watch real flags for a few days, and then enable the flag with a higher threshold, or use the LLM for the mood check.
 
 Quantization finding: ONNX export is lossless, but int8 dynamic quantization is 3x faster and 4x smaller at a cost of 9 intent and 11 mood macro-F1 points, so it is not shipped (`reports/quantization.md`).
 
@@ -109,14 +111,24 @@ curl -s localhost:8100/classify -H "content-type: application/json" -d "{\"text\
 - `scripts/push_to_hub.py --dry-run` shows exactly what would be uploaded; you run it with your own token.
 
 ## Offline with Ollama
-Only the LLM can run in Ollama (an XLM-R classifier cannot), so this is the offline generative alternative; the encoder's offline path is the ONNX model (`scripts/export_onnx.py`, `OnnxBackend`). **Status: not exported yet.** The adapter is merged (`scripts/merge_lora.py` worked: a 3 GB merged model), but this machine's Ollama (0.40) cannot import Qwen2 safetensors (it only supports MLX architectures), so the GGUF has to be made with llama.cpp, which I did not clone and run without your approval. To finish it yourself:
+Only the LLM can run in Ollama (an XLM-R classifier cannot), so this is the offline generative alternative; the encoder's offline path is the ONNX model (`scripts/export_onnx.py`, `OnnxBackend`). Done and measured on this laptop:
 ```bash
-bash scripts/export_gguf.sh checkpoints/lora-s13          # merge, convert, quantise with llama.cpp (needs git, cmake, a C++ compiler)
+python scripts/merge_lora.py --adapter checkpoints/lora-s13 --out merged       # LoRA adapter -> merged fp16 model (3 GB)
+python llama.cpp/convert_hf_to_gguf.py merged --outfile gguf/ruc-qwen2.5-1.5b-q8_0.gguf --outtype q8_0    # llama.cpp cloned from ggml-org
 ollama create sweetcrumbs-classifier -f ollama/Modelfile
 ollama run sweetcrumbs-classifier "mera order kahan hai bhai"
-python scripts/bench_cpu.py --encoder checkpoints/encoder-s42 --onnx onnx/encoder --ollama sweetcrumbs-classifier   # speed table -> reports/speed.md
+python scripts/eval_ollama.py --model sweetcrumbs-classifier --name lora-ollama-q8-cpu-s13 --gguf gguf/ruc-qwen2.5-1.5b-q8_0.gguf
 ```
-Measured on this laptop's CPU so far (batch 1, `reports/results.md`): PyTorch fp32 53 ms, ONNX fp32 35 ms per message. The LoRA model took about 1.7 s per message on the Kaggle GPU with `generate`, so expect it to be much slower than the encoder on CPU.
+Speed on this laptop's CPU, batch size 1, 275 test messages (`reports/results.md`; the laptop has 7.7 GB RAM with little free, which makes the LLM slower than it would be on a normal machine; first load took 87 s):
+
+| Model | median ms / message | p95 | size |
+|---|---|---|---|
+| XLM-R, ONNX fp32 | 35 | 61 | 1.1 GB |
+| XLM-R, PyTorch fp32 | 53 | 66 | 1.1 GB |
+| XLM-R, ONNX int8 (not shipped, accuracy loss) | 11 | 15 | 0.28 GB |
+| Qwen2.5-1.5B LoRA, GGUF Q8_0 in Ollama, CPU only | 3,866 | 5,335 | 1.6 GB |
+
+All 275 answers were valid JSON. A 4-bit Q4_K_M GGUF would be smaller and faster but needs llama.cpp compiled (`scripts/export_gguf.sh` does it); I did not build it. The shipped offline artifact is the encoder.
 
 ## WhatsApp agent integration
 `docs/whatsapp-agent-integration.patch` (also a branch `feat/message-classifier` in the agent repo, not merged) adds: a safe classifier client (2 s timeout, falls back to current behaviour), a `message_tags` table, intent/mood chips in the dashboard inbox, and auto-flagging of confidently angry customers into a high-priority escalation with one apology and a kill switch. The agent's own suite passes with it (225 tests, 16 new). See `docs/whatsapp-agent-PR.md`.

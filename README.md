@@ -106,9 +106,9 @@ curl -s localhost:8100/classify -H "content-type: application/json" -d "{\"text\
 ```
 
 ## Links (fill after publishing)
-- Model: `https://huggingface.co/<user>/roman-urdu-bakery-classifier`
-- Dataset: `https://huggingface.co/datasets/<user>/sweet-crumbs-messages`
-- Demo Space: `https://huggingface.co/spaces/<user>/roman-urdu-bakery-demo`
+- Model: https://huggingface.co/abdurrafaykhann123/roman-urdu-bakery-classifier
+- Dataset: https://huggingface.co/datasets/abdurrafaykhann123/sweet-crumbs-messages
+- Demo: not hosted. Hugging Face now charges for Gradio Spaces on free hardware, so run it locally with `MODEL_PATH=onnx/encoder python space/app.py` (the code is in `space/`).
 - `scripts/push_to_hub.py --dry-run` shows exactly what would be uploaded; you run it with your own token.
 
 ## Offline with Ollama

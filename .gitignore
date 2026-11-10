@@ -21,3 +21,5 @@ onnx/
 merged/
 llama.cpp/
 gguf/
+
+.gradio/

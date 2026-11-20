@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Roman Urdu Message Classifier</title>
+  <meta name="description" content="Type a customer message in English, Roman Urdu, Urdu script or a mix. See its intent, mood and whether a person should step in. Two models, side by side." />
+  <meta name="theme-color" content="#2b1d16" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600&family=Noto+Nastaliq+Urdu:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #2b1d16; --muted: #7d6b60; --paper: #f5eee7; --accent: #b4521f; --accent-2: #8f3a12;
+      --glass: rgba(255, 252, 248, .66); --glass-strong: rgba(255, 253, 250, .86); --hairline: rgba(120, 80, 50, .14);
+      --good: #1f8a5b; --bad: #c0392b; --warn: #b7791f;
+      --shadow: 0 1px 0 rgba(255, 255, 255, .8) inset, 0 1px 2px rgba(60, 35, 20, .05), 0 18px 40px -18px rgba(60, 35, 20, .28);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; color: var(--ink); background: var(--paper); font: 15.5px/1.55 Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Nastaliq Urdu", sans-serif; -webkit-font-smoothing: antialiased; }
+    h1, h2, h3 { font-family: Fraunces, "Iowan Old Style", Georgia, serif; letter-spacing: -.02em; line-height: 1.12; margin: 0; font-weight: 600; }
+    a { color: var(--accent-2); text-underline-offset: 3px; }
+    .backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: linear-gradient(160deg, #f9f2ea 0%, #f3e8de 55%, #efe3d9 100%); }
+    .backdrop i { position: absolute; border-radius: 50%; filter: blur(72px); opacity: .72; animation: drift 28s ease-in-out infinite alternate; }
+    .backdrop i:nth-child(1) { width: 46vmax; height: 46vmax; left: -12vmax; top: -14vmax; background: #f6c79b; }
+    .backdrop i:nth-child(2) { width: 40vmax; height: 40vmax; right: -10vmax; top: 10vmax; background: #f2b9b4; animation-delay: -9s; }
+    .backdrop i:nth-child(3) { width: 38vmax; height: 38vmax; left: 24vmax; bottom: -22vmax; background: #c9ddc9; animation-delay: -17s; }
+    @keyframes drift { to { transform: translate3d(4vmax, 3vmax, 0) scale(1.08); } }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+    nav { display: flex; align-items: center; justify-content: space-between; padding: 18px 0; gap: 12px; flex-wrap: wrap; }
+    .brand { font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 1.05rem; display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; }
+    .logo { width: 30px; height: 30px; border-radius: 10px; background: linear-gradient(160deg, #d9692f, #9a3f14); box-shadow: 0 1px 0 rgba(255,255,255,.4) inset, 0 6px 14px -6px rgba(154,63,20,.8); display: grid; place-items: center; color: #fff; font-size: 15px; }
+    nav .links { display: flex; gap: 8px; flex-wrap: wrap; }
+    .chip-link { padding: 7px 12px; border-radius: 999px; background: var(--glass); border: 1px solid var(--hairline); color: var(--ink); text-decoration: none; font-size: .86rem; font-weight: 500; backdrop-filter: blur(14px); transition: transform .15s, background .15s; }
+    .chip-link:hover { background: #fff; transform: translateY(-1px); }
+    .hero { padding: 34px 0 22px; max-width: 760px; }
+    .eyebrow { display: inline-flex; gap: 8px; align-items: center; font-size: .8rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent-2); }
+    .eyebrow::before { content: ""; width: 22px; height: 2px; background: var(--accent); border-radius: 2px; }
+    h1 { font-size: clamp(2.1rem, 5.4vw, 3.4rem); margin: 12px 0 14px; }
+    .lede { font-size: 1.08rem; color: #5e4d43; max-width: 62ch; margin: 0; }
+    .panel { background: var(--glass); border: 1px solid rgba(255,255,255,.75); box-shadow: var(--shadow); border-radius: 24px; backdrop-filter: blur(22px) saturate(160%); -webkit-backdrop-filter: blur(22px) saturate(160%); }
+    .demo { padding: 22px; margin-top: 18px; }
+    label.cap { display: block; font-size: .82rem; font-weight: 600; color: var(--muted); margin: 0 0 8px; letter-spacing: .02em; }
+    textarea { width: 100%; min-height: 96px; resize: vertical; border-radius: 16px; border: 1px solid var(--hairline); background: var(--glass-strong); padding: 14px 16px; font: inherit; font-size: 1.05rem; color: var(--ink); outline: none; transition: border-color .15s, box-shadow .15s; }
+    textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(180, 82, 31, .14); }
+    .examples { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 4px; }
+    .ex { font: inherit; font-size: .85rem; cursor: pointer; border: 1px solid var(--hairline); background: rgba(255,255,255,.6); color: var(--ink); padding: 6px 12px; border-radius: 999px; transition: background .15s, transform .15s; max-width: 100%; text-align: left; }
+    .ex:hover { background: #fff; transform: translateY(-1px); }
+    .ex small { color: var(--muted); font-size: .72rem; margin-right: 6px; text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
+    .controls { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-top: 14px; }
+    .seg { display: inline-flex; padding: 4px; background: rgba(120, 80, 50, .08); border-radius: 14px; gap: 2px; }
+    .seg button { font: inherit; font-size: .88rem; font-weight: 500; border: 0; background: transparent; color: #6b5a50; padding: 8px 14px; border-radius: 11px; cursor: pointer; transition: all .15s; }
+    .seg button[aria-pressed="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 0 #fff inset, 0 4px 12px -6px rgba(60, 35, 20, .45); }
+    .go { font: inherit; font-weight: 600; font-size: .98rem; color: #fff; border: 0; cursor: pointer; padding: 12px 22px; border-radius: 14px; background: linear-gradient(180deg, #c8622b, #a2441a); box-shadow: 0 1px 0 rgba(255,255,255,.35) inset, 0 12px 24px -12px rgba(154, 66, 25, .85); transition: transform .15s, filter .15s; }
+    .go:hover:not(:disabled) { filter: brightness(1.07); transform: translateY(-1px); }
+    .go:disabled { opacity: .6; cursor: progress; }
+    :focus-visible { outline: 2px solid rgba(180, 82, 31, .6); outline-offset: 2px; }
+    #out { margin-top: 20px; display: none; }
+    #out.show { display: block; animation: rise .4s cubic-bezier(.2, .8, .2, 1); }
+    @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+    .verdict { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 14px; font-size: .92rem; font-weight: 500; margin-bottom: 14px; }
+    .verdict.agree { background: rgba(31, 138, 91, .12); color: #14633f; }
+    .verdict.differ { background: rgba(183, 121, 31, .14); color: #7a4f10; }
+    .grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+    .card { background: var(--glass-strong); border: 1px solid var(--hairline); border-radius: 20px; padding: 18px; }
+    .card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+    .card-head h3 { font-size: 1.05rem; }
+    .ms { font-size: .78rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .k { font-size: .74rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 14px 0 6px; }
+    .big { font-family: Fraunces, Georgia, serif; font-size: 1.5rem; font-weight: 600; letter-spacing: -.01em; }
+    .bars { display: grid; gap: 5px; margin-top: 8px; }
+    .bar { display: grid; grid-template-columns: 112px 1fr 42px; align-items: center; gap: 8px; font-size: .8rem; color: #5e4d43; }
+    .bar .track { height: 7px; background: rgba(120, 80, 50, .1); border-radius: 99px; overflow: hidden; }
+    .bar .fill { height: 100%; background: linear-gradient(90deg, #d9803f, #b4521f); border-radius: 99px; transition: width .5s cubic-bezier(.2,.8,.2,1); }
+    .bar .pct { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+    .mood { display: inline-flex; gap: 8px; align-items: center; font-size: 1.05rem; font-weight: 600; padding: 7px 14px; border-radius: 999px; }
+    .mood.happy { background: rgba(31,138,91,.13); color: #14633f; } .mood.neutral { background: rgba(120,80,50,.1); color: #5e4d43; }
+    .mood.unhappy { background: rgba(183,121,31,.15); color: #7a4f10; } .mood.angry { background: rgba(192,57,43,.14); color: #8e2418; }
+    .flag { margin-top: 14px; padding: 10px 14px; border-radius: 14px; font-size: .88rem; font-weight: 500; }
+    .flag.on { background: rgba(192,57,43,.13); color: #8e2418; border: 1px solid rgba(192,57,43,.25); }
+    .flag.off { background: rgba(120,80,50,.06); color: var(--muted); }
+    .words { display: flex; flex-wrap: wrap; gap: 4px 3px; font-size: 1.02rem; line-height: 1.9; unicode-bidi: plaintext; }
+    .words span { padding: 0 5px; border-radius: 6px; }
+    .legend { font-size: .76rem; color: var(--muted); margin-top: 4px; }
+    .err { padding: 12px 14px; border-radius: 14px; background: rgba(183,121,31,.13); color: #7a4f10; font-size: .9rem; }
+    section.block { padding: 54px 0 0; }
+    section.block h2 { font-size: clamp(1.5rem, 3.2vw, 2.1rem); margin-bottom: 10px; }
+    .sub { color: #5e4d43; max-width: 64ch; margin: 0 0 20px; }
+    table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+    th, td { text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--hairline); }
+    th { font-size: .74rem; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    tr.win td { background: rgba(180, 82, 31, .07); }
+    tr:last-child td { border-bottom: 0; }
+    .tbl { padding: 8px 12px; overflow-x: auto; }
+    .steps { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); margin-top: 6px; }
+    .step { padding: 18px; } .step b { font-family: Fraunces, Georgia, serif; font-size: 1.05rem; display: block; margin-bottom: 4px; }
+    .step p { margin: 0; color: #5e4d43; font-size: .92rem; }
+    .num-dot { width: 26px; height: 26px; border-radius: 9px; display: grid; place-items: center; background: linear-gradient(160deg, #d9692f, #9a3f14); color: #fff; font-weight: 600; font-size: .85rem; margin-bottom: 10px; }
+    .note { font-size: .86rem; color: var(--muted); max-width: 72ch; }
+    footer { padding: 48px 0 40px; color: var(--muted); font-size: .85rem; }
+    footer .row { display: flex; gap: 18px; flex-wrap: wrap; justify-content: space-between; align-items: center; border-top: 1px solid var(--hairline); padding-top: 18px; }
+    @media (max-width: 560px) { .demo { padding: 16px; } .bar { grid-template-columns: 92px 1fr 38px; } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  </style>
+</head>
+<body>
+  <div class="backdrop" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="wrap">
+    <nav>
+      <a class="brand" href="#top"><span class="logo">م</span> Roman Urdu Classifier</a>
+      <div class="links">
+        <a class="chip-link" href="https://github.com/abdurrafaykhann/roman-urdu-classifier">GitHub</a>
+        <a class="chip-link" href="https://huggingface.co/abdurrafaykhann123/roman-urdu-bakery-classifier">Model</a>
+        <a class="chip-link" href="https://huggingface.co/datasets/abdurrafaykhann123/sweet-crumbs-messages">Dataset</a>
+      </div>
+    </nav>
+
+    <header class="hero" id="top">
+      <span class="eyebrow">Text classification</span>
+      <h1>What does the customer want, and how do they feel?</h1>
+      <p class="lede">Type a WhatsApp message in English, Roman Urdu, Urdu script or a mix. Two models read it: a tiny one that runs in a few milliseconds, and a large language model. See where they agree and where they don't.</p>
+    </header>
+
+    <main>
+      <section class="panel demo" aria-label="Try it">
+        <label class="cap" for="msg">Customer message</label>
+        <textarea id="msg" dir="auto" maxlength="400" placeholder="mera order kahan hai bhai, 3 ghante ho gaye"></textarea>
+        <div class="examples" id="examples" aria-label="Examples"></div>
+        <div class="controls">
+          <div class="seg" role="group" aria-label="Model">
+            <button type="button" data-m="both" aria-pressed="true">Compare both</button>
+            <button type="button" data-m="tfidf" aria-pressed="false">Fast model</button>
+            <button type="button" data-m="gemini" aria-pressed="false">Best model</button>
+          </div>
+          <button class="go" id="go" type="button">Classify</button>
+        </div>
+        <div id="out" aria-live="polite"></div>
+      </section>
+
+      <section class="block" id="results">
+        <h2>How accurate is it?</h2>
+        <p class="sub">Measured on 275 messages that no model saw during training, labeled by hand. Scores are macro-F1 (1.0 is perfect). The "human-written" column uses only the 52 messages written by people, which is the harder and more honest test.</p>
+        <div class="panel tbl">
+          <table>
+            <thead><tr><th>Model</th><th class="num">Intent</th><th class="num">Mood</th><th class="num">Intent, human-written</th><th class="num">Speed per message</th><th class="num">Size</th></tr></thead>
+            <tbody>
+              <tr><td>TF-IDF + logistic regression <small>(Fast model here)</small></td><td class="num">0.693</td><td class="num">0.645</td><td class="num">0.621</td><td class="num">1.5 ms</td><td class="num">10 MB</td></tr>
+              <tr class="win"><td>XLM-R fine-tuned <small>(shipped; too big for this site)</small></td><td class="num">0.771</td><td class="num">0.671</td><td class="num">0.607</td><td class="num">35 ms</td><td class="num">1.1 GB</td></tr>
+              <tr><td>Qwen 1.5B, LoRA, offline in Ollama</td><td class="num">0.781</td><td class="num">0.714</td><td class="num">0.696</td><td class="num">3.9 s</td><td class="num">1.6 GB</td></tr>
+              <tr><td>Gemini few-shot <small>(Best model here)</small></td><td class="num">0.923</td><td class="num">0.929</td><td class="num">0.850</td><td class="num">about 2 s, hosted</td><td class="num">n/a</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note" style="margin-top:12px">XLM-R is the model I would ship under a fixed rule (best score among models under 100 ms on a CPU, decided before seeing results). The language model is more accurate, but it needs the internet and costs money per message. This page can't host XLM-R, so it shows the two ends of the trade-off.</p>
+      </section>
+
+      <section class="block">
+        <h2>How it works</h2>
+        <div class="steps">
+          <div class="panel step"><div class="num-dot">1</div><b>Clean the spelling</b><p>Roman Urdu has no standard spelling: "kahan", "kaha", "kahaan". A normalizer maps the common variants to one form first.</p></div>
+          <div class="panel step"><div class="num-dot">2</div><b>Predict two things</b><p>Intent (order, price, delivery, complaint and so on) and mood (happy, neutral, unhappy, angry), as separate outputs.</p></div>
+          <div class="panel step"><div class="num-dot">3</div><b>Decide who handles it</b><p>A confidently angry message is flagged so a person can take over. The threshold is a setting, because a wrong flag silences the bot.</p></div>
+          <div class="panel step"><div class="num-dot">4</div><b>Show why</b><p>For the fast model, each word is highlighted by how much removing it would change the answer. Green pushes toward the prediction, red away from it.</p></div>
+        </div>
+        <p class="note" style="margin-top:16px">Trained on synthetic messages for a fictional Karachi bakery. Of the 275 test messages, 223 were written by an AI assistant and 52 by people; the numbers above and in the repo are reported both ways. Mood is the weaker task, so treat the angry flag as a suggestion.</p>
+      </section>
+    </main>
+
+    <footer>
+      <div class="row">
+        <span>Built by Abdur Rafay Khan. Code, data and training notes are in the <a href="https://github.com/abdurrafaykhann/roman-urdu-classifier">GitHub repo</a>.</span>
+        <span>Messages you type are sent to the model and are not stored by this site.</span>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const EXAMPLES = [
+      ["English", "Where is my order? It has been 2 hours!!"],
+      ["Roman Urdu", "mera order kahan hai bhai 3 ghante ho gaye"],
+      ["Urdu", "میرا آرڈر کہاں ہے؟"],
+      ["Mixed", "Mujhe kal ke liye cake chahiye, delivery free hai kya?"],
+      ["Thanks", "bahut shukriya, cake zabardast tha"],
+      ["Angry", "cake bilkul kuchla hua aya, bakwas service, paisay wapas karo"]
+    ];
+    const MOOD_ICON = { happy: "😊", neutral: "😐", unhappy: "🙁", angry: "😡" };
+    const pretty = (s) => s.replaceAll("_", " ");
+    const $ = (id) => document.getElementById(id);
+    let model = "both";
+
+    EXAMPLES.forEach(([tag, text]) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "ex";
+      const s = document.createElement("small"); s.textContent = tag;
+      b.append(s, document.createTextNode(text.length > 34 ? text.slice(0, 34) + "…" : text));
+      b.addEventListener("click", () => { $("msg").value = text; run(); });
+      $("examples").appendChild(b);
+    });
+    document.querySelectorAll(".seg button").forEach((b) => b.addEventListener("click", () => {
+      model = b.dataset.m;
+      document.querySelectorAll(".seg button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    }));
+    $("go").addEventListener("click", run);
+    $("msg").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) run(); });
+
+    function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+    function bars(list) {
+      const wrap = el("div", "bars");
+      list.forEach((r) => {
+        const row = el("div", "bar");
+        const track = el("div", "track"); const fill = el("div", "fill"); fill.style.width = "0%"; track.appendChild(fill);
+        row.append(el("span", null, pretty(r.label)), track, el("span", "pct", Math.round(r.p * 100) + "%"));
+        wrap.appendChild(row);
+        requestAnimationFrame(() => requestAnimationFrame(() => { fill.style.width = Math.max(2, r.p * 100) + "%"; }));
+      });
+      return wrap;
+    }
+
+    function wordsView(r) {
+      const box = el("div", "words"); box.dir = "auto";
+      const max = Math.max(0.05, ...r.scores.map(Math.abs));
+      r.words.forEach((w, i) => {
+        const s = el("span", null, w); const v = r.scores[i] || 0; const a = Math.min(1, Math.abs(v) / max);
+        if (a > 0.08) s.style.background = v > 0 ? `rgba(31,138,91,${(0.12 + a * 0.45).toFixed(2)})` : `rgba(192,57,43,${(0.1 + a * 0.4).toFixed(2)})`;
+        s.title = v ? (v > 0 ? "+" : "") + v.toFixed(2) : "";
+        box.appendChild(s);
+      });
+      return box;
+    }
+
+    function card(r) {
+      const c = el("article", "card");
+      const head = el("div", "card-head");
+      head.append(el("h3", null, r.label), el("span", "ms", r.ms ? r.ms + " ms" : ""));
+      c.appendChild(head);
+      if (r.error) { c.appendChild(el("div", "err", r.error)); return c; }
+      c.appendChild(el("div", "k", "Intent"));
+      c.appendChild(el("div", "big", pretty(r.intent)));
+      if (r.intent_top.length > 1) c.appendChild(bars(r.intent_top.slice(0, 3)));
+      c.appendChild(el("div", "k", "Mood"));
+      c.appendChild(el("span", "mood " + r.mood, (MOOD_ICON[r.mood] || "") + " " + r.mood));
+      const f = el("div", "flag " + (r.flag_for_human ? "on" : "off"), r.flag_for_human ? "Flag for a person to take over. " + r.flag_reason : "No takeover flag.");
+      c.appendChild(f);
+      if (r.words && r.words.length) {
+        c.appendChild(el("div", "k", "Words that drove the intent"));
+        c.appendChild(wordsView(r));
+        c.appendChild(el("div", "legend", "Green pushed toward this intent, red pushed away. Hover a word for its effect."));
+      }
+      return c;
+    }
+
+    async function run() {
+      const text = $("msg").value.trim();
+      const out = $("out");
+      if (!text) { $("msg").focus(); return; }
+      const go = $("go"); go.disabled = true; go.textContent = "Reading…";
+      try {
+        const res = await fetch("/api/classify", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text, model }) });
+        const data = await res.json();
+        out.replaceChildren();
+        if (!res.ok) { out.appendChild(el("div", "err", data.error || "Something went wrong.")); }
+        else {
+          const ok = data.results.filter((r) => !r.error);
+          if (data.results.length === 2 && ok.length === 2) {
+            const same = ok[0].intent === ok[1].intent;
+            out.appendChild(el("div", "verdict " + (same ? "agree" : "differ"), same ? "Both models agree on the intent: " + pretty(ok[0].intent) + "." : "The models disagree on the intent: " + pretty(ok[0].intent) + " versus " + pretty(ok[1].intent) + "."));
+          }
+          const grid = el("div", "grid"); data.results.forEach((r) => grid.appendChild(card(r))); out.appendChild(grid);
+        }
+        out.classList.add("show");
+      } catch (e) {
+        out.replaceChildren(el("div", "err", "Could not reach the model. Check your connection and try again."));
+        out.classList.add("show");
+      } finally { go.disabled = false; go.textContent = "Classify"; }
+    }
+  </script>
+</body>
+</html>

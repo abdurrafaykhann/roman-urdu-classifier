@@ -108,7 +108,7 @@ curl -s localhost:8100/classify -H "content-type: application/json" -d "{\"text\
 ## Links (fill after publishing)
 - Model: https://huggingface.co/abdurrafaykhann123/roman-urdu-bakery-classifier
 - Dataset: https://huggingface.co/datasets/abdurrafaykhann123/sweet-crumbs-messages
-- Demo: not hosted. Hugging Face now charges for Gradio Spaces on free hardware, so run it locally with `MODEL_PATH=onnx/encoder python space/app.py` (the code is in `space/`).
+- Live demo: https://roman-urdu-classifier-demo.vercel.app (type a message, compare the small TF-IDF model with a Gemini few-shot model; code in `demo/`). It cannot host the 1.1 GB XLM-R model, so the shipped model's demo with word highlighting runs locally: `MODEL_PATH=onnx/encoder python space/app.py` (the code is in `space/`; Hugging Face now charges for Gradio Spaces).
 - `scripts/push_to_hub.py --dry-run` shows exactly what would be uploaded; you run it with your own token.
 
 ## Offline with Ollama

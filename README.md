@@ -1,6 +1,6 @@
 # Roman Urdu Customer Message Classifier
 
-Built by **Abdul Rafay Khan**, AI Engineer: [portfolio](https://abdul-rafay-khan-portfolio-plum.vercel.app) · [case study](https://abdul-rafay-khan-portfolio-plum.vercel.app/work/roman-urdu-classifier)
+Built by **Abdul Rafay Khan**, AI Engineer: [portfolio](https://abdul-rafay-khan-portfolio.khann-rafay04.workers.dev) · [case study](https://abdul-rafay-khan-portfolio.khann-rafay04.workers.dev/work/roman-urdu-classifier)
 
 A small fine-tuned language model that reads a WhatsApp message sent to a bakery and predicts its **intent** (9 classes) and the customer's **mood** (4 classes). It handles English, Roman Urdu (Urdu typed in English letters), Urdu script and code-mixed text, and plugs into the Sweet Crumbs Bakery WhatsApp agent to show tags in the admin dashboard and flag angry customers for a human. Four approaches are compared on one blind-labeled test set (223 AI-written and 52 human-written messages): TF-IDF + logistic regression, a fine-tuned multilingual encoder, a QLoRA-tuned 1.5B instruction model that emits strict JSON, and zero/few-shot prompting of a hosted LLM.
 
